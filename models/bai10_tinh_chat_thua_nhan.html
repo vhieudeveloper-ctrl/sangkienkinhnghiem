@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>6 Tính chất thừa nhận Hình học không gian — Manim 3D (Toán 11 KNTT)</title>
+  <style>
+    :root {
+      --bg-center: #0b1120;
+      --bg-edge: #050811;
+      --manim-blue: #58C4DD;
+      --manim-yellow: #FACC15;
+      --manim-green: #83C167;
+      --manim-red: #FC6255;
+      --manim-purple: #C678DD;
+      --manim-white: #ECEFF4;
+      --panel-bg: rgba(11, 17, 32, 0.78);
+      --panel-border: rgba(88, 196, 221, 0.24);
+      --text-muted: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 46% 48%, var(--bg-center) 0%, var(--bg-edge) 100%);
+      color: var(--manim-white);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      user-select: none;
+    }
+
+    /* Canvas 3D toàn màn hình */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Lớp nhãn toán học 2D chiếu từ 3D */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .math-label {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-family: "Times New Roman", Georgia, "Cambria Math", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 21px;
+      line-height: 1;
+      color: var(--manim-white);
+      text-shadow:
+        0 0 8px rgba(5, 8, 17, 0.98),
+        0 2px 6px rgba(0, 0, 0, 0.95),
+        0 0 12px rgba(88, 196, 221, 0.35);
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .math-label.tag-badge {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-style: normal;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(11, 17, 32, 0.86);
+      border: 1px solid rgba(131, 193, 103, 0.65);
+      color: var(--manim-green);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .math-label.tag-badge.danger {
+      border-color: rgba(252, 98, 85, 0.75);
+      color: var(--manim-red);
+    }
+
+    /* Thanh điều hướng trên cùng */
+    .top-nav {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--manim-blue);
+      box-shadow: 0 0 12px var(--manim-blue);
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--manim-white);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .tabs-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.6);
+      color: #CBD5E1;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: rgba(88, 196, 221, 0.55);
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(88, 196, 221, 0.28), rgba(131, 193, 103, 0.18));
+      border-color: var(--manim-blue);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(88, 196, 221, 0.28);
+    }
+
+    /* Thanh nút tiện ích nhanh nổi góc dưới trái */
+    .quick-tools {
+      position: fixed;
+      left: 14px;
+      bottom: 16px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 7px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .tool-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--manim-white);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--manim-blue);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .tool-btn.active {
+      background: rgba(88, 196, 221, 0.22);
+      border-color: var(--manim-blue);
+      color: var(--manim-blue);
+    }
+
+    .tool-btn.accent-green {
+      border-color: rgba(131, 193, 103, 0.45);
+      color: var(--manim-green);
+    }
+
+    /* Bảng thông tin & điều khiển kính mờ bên phải (PC) */
+    .info-panel {
+      position: fixed;
+      top: 78px;
+      right: 14px;
+      bottom: 16px;
+      width: 348px;
+      z-index: 22;
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .info-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .info-panel::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 8px;
+    }
+
+    .drawer-handle-mobile {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .axiom-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--manim-blue);
+    }
+
+    .axiom-statement {
+      background: rgba(30, 41, 59, 0.55);
+      border-left: 3px solid var(--manim-blue);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      font-size: 13.8px;
+      line-height: 1.52;
+      color: var(--manim-white);
+      font-weight: 500;
+    }
+
+    .axiom-symbol {
+      margin-top: 6px;
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-size: 15.5px;
+      color: var(--manim-yellow);
+      letter-spacing: 0.3px;
+    }
+
+    .card-block {
+      background: rgba(30, 41, 59, 0.42);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--manim-yellow);
+    }
+
+    .card-title.green {
+      color: var(--manim-green);
+    }
+
+    .card-text {
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: #CBD5E1;
+    }
+
+    /* Thanh trượt & Nút trong panel */
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #E2E8F0;
+    }
+
+    .slider-val {
+      font-family: "Times New Roman", Georgia, serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--manim-blue);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--manim-blue);
+      border: 2px solid #0b1120;
+      box-shadow: 0 0 10px rgba(88, 196, 221, 0.85);
+      cursor: pointer;
+    }
+
+    input[type="range"].warn-slider::-webkit-slider-thumb {
+      background: var(--manim-red);
+      box-shadow: 0 0 10px rgba(252, 98, 85, 0.85);
+    }
+
+    input[type="range"].green-slider::-webkit-slider-thumb {
+      background: var(--manim-green);
+      box-shadow: 0 0 10px rgba(131, 193, 103, 0.85);
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(88, 196, 221, 0.4);
+      background: rgba(88, 196, 221, 0.15);
+      color: var(--manim-white);
+      font-size: 12.8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(88, 196, 221, 0.26);
+    }
+
+    .action-btn.danger {
+      border-color: rgba(252, 98, 85, 0.5);
+      background: rgba(252, 98, 85, 0.16);
+      color: #ffb4ad;
+    }
+
+    .action-btn.danger.active {
+      background: rgba(252, 98, 85, 0.34);
+      border-color: var(--manim-red);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(252, 98, 85, 0.35);
+    }
+
+    .action-btn.purple {
+      border-color: rgba(198, 120, 221, 0.5);
+      background: rgba(198, 120, 221, 0.16);
+      color: #e9c4f5;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(131, 193, 103, 0.14);
+      border: 1px solid rgba(131, 193, 103, 0.35);
+      color: var(--manim-green);
+      line-height: 1.4;
+    }
+
+    .status-pill.warn {
+      background: rgba(252, 98, 85, 0.15);
+      border-color: rgba(252, 98, 85, 0.45);
+      color: #ff9c94;
+    }
+
+    .hint-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* Nút mở ngăn kéo trên Mobile */
+    .mobile-drawer-trigger {
+      display: none;
+      position: fixed;
+      right: 12px;
+      bottom: 14px;
+      z-index: 24;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--manim-blue);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(24, 52, 78, 0.92));
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .top-nav {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+        padding: 8px 10px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .quick-tools {
+        left: 8px;
+        bottom: 14px;
+        max-width: calc(100vw - 148px);
+        padding: 5px;
+        gap: 5px;
+      }
+
+      .tool-btn {
+        padding: 7px 9px;
+        font-size: 11.5px;
+      }
+
+      .tool-btn .btn-txt-hide {
+        display: none;
+      }
+
+      .mobile-drawer-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .info-panel {
+        top: auto;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        width: auto;
+        max-height: 70dvh;
+        border-radius: 20px;
+        transform: translateY(115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .info-panel.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .drawer-handle-mobile {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Vùng vẽ WebGL Three.js -->
+  <div id="canvas-container"></div>
+
+  <!-- Lớp nhãn toán học 2D -->
+  <div id="labels-layer"></div>
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="top-nav">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-title">6 Tính chất thừa nhận – Toán 11 (KNTT)</div>
+        <span class="brand-sub">Bài 10: Đường thẳng và mặt phẳng trong không gian • Phong cách Manim 3D</span>
+      </div>
+    </div>
+    <nav class="tabs-scroll" id="axiom-tabs">
+      <button class="tab-btn active" data-tc="1">TC 1</button>
+      <button class="tab-btn" data-tc="2">TC 2</button>
+      <button class="tab-btn" data-tc="3">TC 3</button>
+      <button class="tab-btn" data-tc="4">TC 4</button>
+      <button class="tab-btn" data-tc="5">TC 5</button>
+      <button class="tab-btn" data-tc="6">TC 6</button>
+    </nav>
+  </header>
+
+  <!-- Thanh nút tiện ích nhanh -->
+  <div class="quick-tools">
+    <button class="tool-btn accent-green" id="btn-replay" title="Chạy lại hiệu ứng Manim">▶ <span class="btn-txt-hide">Hoạt ảnh</span></button>
+    <button class="tool-btn" id="btn-rotate" title="Tự động xoay 360°">↻ <span class="btn-txt-hide">Xoay</span></button>
+    <button class="tool-btn" id="btn-reset" title="Đặt lại góc nhìn">⟲ <span class="btn-txt-hide">Góc nhìn</span></button>
+    <button class="tool-btn active" id="btn-grid" title="Hiện/Ẩn lưới đáy">⊞ <span class="btn-txt-hide">Lưới</span></button>
+  </div>
+
+  <!-- Nút mở bảng thông tin trên Mobile -->
+  <button class="mobile-drawer-trigger" id="btn-open-drawer">📘 Nội dung &amp; Tương tác</button>
+
+  <!-- Bảng thông tin & tương tác kính mờ -->
+  <aside class="info-panel" id="info-panel">
+    <div class="drawer-handle-mobile">
+      <span style="font-weight:700; font-size:13.5px; color:var(--manim-blue);">Kiến thức &amp; Phản ví dụ</span>
+      <button class="tool-btn" id="btn-close-drawer" style="padding:4px 10px;">Thu gọn ✕</button>
+    </div>
+
+    <div class="axiom-badge" id="axiom-badge">TÍNH CHẤT THỪA NHẬN 1</div>
+
+    <div class="axiom-statement">
+      <div id="axiom-text"></div>
+      <div class="axiom-symbol" id="axiom-symbol"></div>
+    </div>
+
+    <!-- Khu vực tương tác phản ví dụ chống học vẹt -->
+    <div class="card-block">
+      <div class="card-title">⚡ Tại sao cần điều kiện này? (Tương tác)</div>
+      <div id="interactive-area" style="display:flex; flex-direction:column; gap:9px;"></div>
+    </div>
+
+    <!-- Liên hệ thực tiễn -->
+    <div class="card-block">
+      <div class="card-title green">🌍 Liên hệ thực tiễn</div>
+      <div class="card-text" id="axiom-realworld"></div>
+    </div>
+
+    <div class="hint-note">
+      PC: Kéo chuột xoay 360° • Cuộn để zoom | Mobile: Vuốt 1 ngón • Chụm 2 ngón
+    </div>
+  </aside>
+
+  <!-- Three.js r128 từ CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // 1. DỮ LIỆU 6 TÍNH CHẤT THỪA NHẬN (CHUẨN SGK TOÁN 11 KNTT)
+      // ================================================================
+      const AXIOMS = {
+        1: {
+          badge: 'TÍNH CHẤT THỪA NHẬN 1',
+          text: '“Có một và chỉ một đường thẳng đi qua hai điểm phân biệt cho trước.”',
+          symbol: 'A ≠ B  ⇒  ∃! đường thẳng d đi qua A, B',
+          realworld: 'Căng một sợi dây nối giữa hai cọc mốc cố định sẽ xác định duy nhất một đường thẳng.'
+        },
+        2: {
+          badge: 'TÍNH CHẤT THỪA NHẬN 2',
+          text: '“Có một và chỉ một mặt phẳng đi qua ba điểm không thẳng hàng cho trước.”',
+          symbol: 'A, B, C không thẳng hàng  ⇒  ∃! mp(ABC)',
+          realworld: 'Chân máy ảnh 3 chân (tripod) hay ghế 3 chân luôn đứng vững trên mọi mặt sàn mà không bị khập khiễng.'
+        },
+        3: {
+          badge: 'TÍNH CHẤT THỪA NHẬN 3',
+          text: '“Nếu một đường thẳng có hai điểm phân biệt thuộc một mặt phẳng thì mọi điểm của đường thẳng đều thuộc mặt phẳng đó.”',
+          symbol: 'A ∈ (P), B ∈ (P), A ≠ B  ⇒  AB ⊂ (P)',
+          realworld: 'Đặt cạnh thước thẳng áp sát lên mặt bàn hoặc mặt tường để kiểm tra độ phẳng của bề mặt.'
+        },
+        4: {
+          badge: 'TÍNH CHẤT THỪA NHẬN 4',
+          text: '“Tồn tại bốn điểm không cùng thuộc một mặt phẳng.”',
+          symbol: 'D ∉ (ABC)  ⇒  A, B, C, D không đồng phẳng (Tứ diện ABCD)',
+          realworld: 'Bốn đỉnh của hình tứ diện, kết cấu mái nhà chóp tam giác, hay cấu trúc không gian của phân tử khí mêtan (CH₄).'
+        },
+        5: {
+          badge: 'TÍNH CHẤT THỪA NHẬN 5',
+          text: '“Nếu hai mặt phẳng phân biệt có một điểm chung thì chúng có một đường thẳng chung duy nhất chứa tất cả các điểm chung của hai mặt phẳng đó.”',
+          symbol: '(P) ≠ (Q), M ∈ (P) ∩ (Q)  ⇒  (P) ∩ (Q) = d (M ∈ d)',
+          realworld: 'Hai trang sách đang mở có gáy sách là giao tuyến duy nhất; hoặc mép góc giao nhau giữa hai bức tường phòng học.'
+        },
+        6: {
+          badge: 'TÍNH CHẤT THỪA NHẬN 6',
+          text: '“Trên mỗi mặt phẳng, các kết quả đã biết của hình học phẳng đều đúng.”',
+          symbol: 'Trong (P): M, N là trung điểm AB, AC  ⇒  MN ∥ BC và MN = ½ BC',
+          realworld: 'Mọi định lý Thales, đường trung bình, định lý Pythagore đều áp dụng hoàn toàn bình thường khi xét riêng trên từng mặt của hình chóp, hình lăng trụ.'
+        }
+      };
+
+      const COLORS = {
+        blue: 0x58C4DD,
+        yellow: 0xFACC15,
+        green: 0x83C167,
+        red: 0xFC6255,
+        purple: 0xC678DD,
+        white: 0xECEFF4,
+        hidden: 0x7A99B8
+      };
+
+      // ================================================================
+      // 2. KHỞI TẠO THREE.JS & BỘ ĐIỀU KHIỂN CAMERA CẦU QUÁN TÍNH MƯỢT
+      // ================================================================
+      const container = document.getElementById('canvas-container');
+      const labelsLayer = document.getElementById('labels-layer');
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.sortObjects = true;
+      container.appendChild(renderer.domElement);
+
+      // Ánh sáng chuẩn Manim
+      scene.add(new THREE.AmbientLight(0xffffff, 0.88));
+      const keyLight = new THREE.DirectionalLight(0xe0f2fe, 0.72);
+      keyLight.position.set(6, 9, 7);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x58C4DD, 0.42);
+      rimLight.position.set(-6, -4, -6);
+      scene.add(rimLight);
+
+      // Lưới đáy 3D mảnh
+      const floorGrid = new THREE.GridHelper(12, 24, 0x1e3a5f, 0x111c33);
+      floorGrid.position.y = -1.75;
+      floorGrid.material.transparent = true;
+      floorGrid.material.opacity = 0.36;
+      scene.add(floorGrid);
+
+      // Bộ điều khiển camera cầu tùy biến (Custom Damped Spherical Orbit Controller)
+      const camCtrl = {
+        target: new THREE.Vector3(0, 0, 0),
+        theta: 0.68,          // góc ngang (rad)
+        phi: 1.12,            // góc đứng (rad)
+        radius: 6.8,          // khoảng cách
+        targetTheta: 0.68,
+        targetPhi: 1.12,
+        targetRadius: 6.8,
+        autoRotate: false,
+        tween: null,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0
+      };
+
+      const DEFAULT_VIEW = { theta: 0.68, phi: 1.12, radius: 6.8 };
+
+      function applyCameraFromSpherical() {
+        const sinPhi = Math.sin(camCtrl.phi);
+        camera.position.set(
+          camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta),
+          camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+          camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
+        );
+        camera.lookAt(camCtrl.target);
+      }
+
+      function tweenCameraToSpherical(theta, phi, radius, duration = 0.9) {
+        camCtrl.tween = {
+          startTheta: camCtrl.theta,
+          startPhi: camCtrl.phi,
+          startRadius: camCtrl.radius,
+          endTheta: theta,
+          endPhi: Math.max(0.08, Math.min(Math.PI - 0.08, phi)),
+          endRadius: radius,
+          startTime: performance.now() / 1000,
+          duration
+        };
+      }
+
+      function tweenCameraToPosition(posVec, duration = 0.95) {
+        const rel = posVec.clone().sub(camCtrl.target);
+        const r = rel.length();
+        const phi = Math.acos(Math.max(-1, Math.min(1, rel.y / r)));
+        const theta = Math.atan2(rel.x, rel.z);
+        tweenCameraToSpherical(theta, phi, r, duration);
+      }
+
+      // Sự kiện chuột (PC)
+      const domEl = renderer.domElement;
+      domEl.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        camCtrl.isDragging = true;
+        camCtrl.tween = null;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!camCtrl.isDragging) return;
+        const dx = e.clientX - camCtrl.lastX;
+        const dy = e.clientY - camCtrl.lastY;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+        camCtrl.targetTheta -= dx * 0.0075;
+        camCtrl.targetPhi = Math.max(0.08, Math.min(Math.PI - 0.08, camCtrl.targetPhi - dy * 0.0075));
+      });
+      window.addEventListener('mouseup', () => {
+        camCtrl.isDragging = false;
+      });
+      domEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camCtrl.tween = null;
+        camCtrl.targetRadius = Math.max(3.2, Math.min(13.5, camCtrl.targetRadius + e.deltaY * 0.0045));
+      }, { passive: false });
+
+      // Sự kiện cảm ứng (Mobile: 1 ngón xoay, 2 ngón zoom)
+      domEl.addEventListener('touchstart', (e) => {
+        camCtrl.tween = null;
+        if (e.touches.length === 1) {
+          camCtrl.isDragging = true;
+          camCtrl.lastX = e.touches[0].clientX;
+          camCtrl.lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          camCtrl.isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          camCtrl.pinchDist = Math.hypot(dx, dy);
+        }
+      }, { passive: false });
+
+      domEl.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && camCtrl.isDragging) {
+          const dx = e.touches[0].clientX - camCtrl.lastX;
+          const dy = e.touches[0].clientY - camCtrl.lastY;
+          camCtrl.lastX = e.touches[0].clientX;
+          camCtrl.lastY = e.touches[0].clientY;
+          camCtrl.targetTheta -= dx * 0.0085;
+          camCtrl.targetPhi = Math.max(0.08, Math.min(Math.PI - 0.08, camCtrl.targetPhi - dy * 0.0085));
+        } else if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (camCtrl.pinchDist > 0) {
+            const delta = camCtrl.pinchDist - dist;
+            camCtrl.targetRadius = Math.max(3.2, Math.min(13.5, camCtrl.targetRadius + delta * 0.018));
+          }
+          camCtrl.pinchDist = dist;
+        }
+      }, { passive: false });
+
+      domEl.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0) {
+          camCtrl.isDragging = false;
+          camCtrl.pinchDist = 0;
+        } else if (e.touches.length === 1) {
+          camCtrl.isDragging = true;
+          camCtrl.lastX = e.touches[0].clientX;
+          camCtrl.lastY = e.touches[0].clientY;
+        }
+      });
+
+      // ================================================================
+      // 3. CÁC HÀM TIỆN ÍCH ĐỒ HỌA MANIM (ĐIỂM, ĐƯỜNG, MẶT PHẲNG, NHÃN)
+      // ================================================================
+      const UP_AXIS = new THREE.Vector3(0, 1, 0);
+      const unitCylGeom = new THREE.CylinderGeometry(1, 1, 1, 14, 1, false);
+      const dotGeom = new THREE.SphereGeometry(0.075, 20, 20);
+      const haloGeom = new THREE.SphereGeometry(0.145, 16, 16);
+
+      function orientCylinder(mesh, p1, p2, radius) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        if (len < 0.0005) {
+          mesh.visible = false;
+          return;
+        }
+        mesh.visible = true;
+        mesh.position.copy(p1).addScaledVector(dir, 0.5);
+        mesh.scale.set(radius, len, radius);
+        mesh.quaternion.setFromUnitVectors(UP_AXIS, dir.normalize());
+      }
+
+      function createPointObj(colorHex = COLORS.white, haloColor = COLORS.blue) {
+        const group = new THREE.Group();
+        const core = new THREE.Mesh(dotGeom, new THREE.MeshBasicMaterial({ color: colorHex }));
+        core.renderOrder = 6;
+        const halo = new THREE.Mesh(
+          haloGeom,
+          new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.32, depthWrite: false })
+        );
+        halo.renderOrder = 5;
+        group.add(core, halo);
+        group.userData = { core, halo };
+        return group;
+      }
+
+      function createCylinderLine(colorHex = COLORS.blue, emissiveInt = 0.65) {
+        const mat = new THREE.MeshStandardMaterial({
+          color: colorHex,
+          emissive: colorHex,
+          emissiveIntensity: emissiveInt,
+          roughness: 0.25,
+          metalness: 0.1
+        });
+        const mesh = new THREE.Mesh(unitCylGeom, mat);
+        mesh.renderOrder = 4;
+        return mesh;
+      }
+
+      function createDashedLine(colorHex = COLORS.hidden) {
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+        const mat = new THREE.LineDashedMaterial({
+          color: colorHex,
+          dashSize: 0.15,
+          gapSize: 0.09,
+          transparent: true,
+          opacity: 0.88
+        });
+        const line = new THREE.Line(geom, mat);
+        line.renderOrder = 3;
+        return line;
+      }
+
+      function updateDashedLine(line, p1, p2) {
+        const attr = line.geometry.attributes.position;
+        attr.setXYZ(0, p1.x, p1.y, p1.z);
+        attr.setXYZ(1, p2.x, p2.y, p2.z);
+        attr.needsUpdate = true;
+        line.computeLineDistances();
+      }
+
+      function createPlanePanel(w, h, colorHex, opacity = 0.22) {
+        const group = new THREE.Group();
+        const geom = new THREE.PlaneGeometry(w, h);
+        const mat = new THREE.MeshPhysicalMaterial({
+          color: colorHex,
+          emissive: colorHex,
+          emissiveIntensity: 0.12,
+          transparent: true,
+          opacity,
+          roughness: 0.25,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.renderOrder = 1;
+
+        const edges = new THREE.EdgesGeometry(geom);
+        const border = new THREE.LineSegments(
+          edges,
+          new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72 })
+        );
+        border.renderOrder = 2;
+
+        group.add(mesh, border);
+        group.userData = { mesh, border, baseOpacity: opacity };
+        return group;
+      }
+
+      // Quản lý nhãn HTML động
+      let activeLabels = [];
+      function clearLabels() {
+        labelsLayer.innerHTML = '';
+        activeLabels = [];
+      }
+
+      function registerLabel(text, colorCss = '#ECEFF4', isBadge = false) {
+        const el = document.createElement('div');
+        el.className = isBadge ? 'math-label tag-badge' : 'math-label';
+        el.textContent = text;
+        if (!isBadge) el.style.color = colorCss;
+        labelsLayer.appendChild(el);
+        const item = { el, pos: new THREE.Vector3(), offset: new THREE.Vector3(0, 0.24, 0), visible: true };
+        activeLabels.push(item);
+        return item;
+      }
+
+      const projVec = new THREE.Vector3();
+      function renderLabels(alpha) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        for (const lb of activeLabels) {
+          if (!lb.visible) {
+            lb.el.style.display = 'none';
+            continue;
+          }
+          projVec.copy(lb.pos).add(lb.offset).project(camera);
+          if (projVec.z > 1) {
+            lb.el.style.display = 'none';
+          } else {
+            const x = (projVec.x * 0.5 + 0.5) * w;
+            const y = (-projVec.y * 0.5 + 0.5) * h;
+            lb.el.style.display = 'block';
+            lb.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+            lb.el.style.opacity = String(alpha);
+          }
+        }
+      }
+
+      // ================================================================
+      // 4. QUẢN LÝ CẢNH 3D CHO TỪNG TÍNH CHẤT (TC 1 -> TC 6)
+      // ================================================================
+      const sceneRoot = new THREE.Group();
+      scene.add(sceneRoot);
+
+      let currentTC = 1;
+      let activeController = null;
+      const animState = {
+        active: true,
+        startTime: 0,
+        duration: 1.35
+      };
+
+      function triggerManimAnim() {
+        animState.active = true;
+        animState.startTime = performance.now() / 1000;
+      }
+
+      function clearSceneRoot() {
+        while (sceneRoot.children.length > 0) {
+          sceneRoot.remove(sceneRoot.children[0]);
+        }
+        clearLabels();
+      }
+
+      // ----------------------------------------------------------------
+      // TC 1: 1 đường thẳng duy nhất qua 2 điểm phân biệt A, B
+      // ----------------------------------------------------------------
+      function buildTC1(uiContainer) {
+        const st = {
+          angleB: 0.45,
+          coincide: false,
+          mergeT: 0 // 0 = phân biệt, 1 = trùng nhau
+        };
+
+        const pA = new THREE.Vector3(-1.35, -0.15, 0.25);
+        const pB = new THREE.Vector3(1.45, 0.75, -0.35);
+
+        const dotA = createPointObj(COLORS.white, COLORS.blue);
+        const dotB = createPointObj(COLORS.yellow, COLORS.yellow);
+        const lineMain = createCylinderLine(COLORS.blue, 0.75);
+        sceneRoot.add(dotA, dotB, lineMain);
+
+        // Chùm vô số đường thẳng khi B trùng A
+        const pencilGroup = new THREE.Group();
+        const pencilLines = [];
+        const pencilColors = [COLORS.blue, COLORS.yellow, COLORS.purple, COLORS.green, COLORS.red];
+        for (let i = 0; i < 12; i++) {
+          const ln = createCylinderLine(pencilColors[i % pencilColors.length], 0.55);
+          const phi = Math.acos(1 - 2 * (i + 0.5) / 12);
+          const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+          const dir = new THREE.Vector3(
+            Math.sin(phi) * Math.cos(theta),
+            Math.cos(phi),
+            Math.sin(phi) * Math.sin(theta)
+          ).normalize();
+          ln.userData.dir = dir;
+          pencilGroup.add(ln);
+          pencilLines.push(ln);
+        }
+        pencilGroup.visible = false;
+        sceneRoot.add(pencilGroup);
+
+        const lblA = registerLabel('A', '#ECEFF4');
+        const lblB = registerLabel('B', '#FACC15');
+        const lblD = registerLabel('d', '#58C4DD');
+
+        // UI tương tác
+        uiContainer.innerHTML = `
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <span>Di chuyển điểm <i>B</i> trong không gian</span>
+              <span class="slider-val" id="tc1-val">26°</span>
+            </div>
+            <input type="range" id="tc1-slider" min="-180" max="180" value="26" />
+          </div>
+          <button class="action-btn danger" id="tc1-btn">⚠ Phản ví dụ: Cho điểm B trùng A</button>
+          <div class="status-pill" id="tc1-status">A ≠ B ⇒ Xác định <b>duy nhất 1</b> đường thẳng d.</div>
+        `;
+
+        const slider = document.getElementById('tc1-slider');
+        const valEl = document.getElementById('tc1-val');
+        const btn = document.getElementById('tc1-btn');
+        const statusEl = document.getElementById('tc1-status');
+
+        slider.addEventListener('input', (e) => {
+          const deg = parseFloat(e.target.value);
+          valEl.textContent = deg + '°';
+          st.angleB = deg * Math.PI / 180;
+        });
+
+        btn.addEventListener('click', () => {
+          st.coincide = !st.coincide;
+          btn.classList.toggle('active', st.coincide);
+          btn.textContent = st.coincide
+            ? '✓ Tách điểm B rời khỏi A'
+            : '⚠ Phản ví dụ: Cho điểm B trùng A';
+          if (st.coincide) {
+            statusEl.className = 'status-pill warn';
+            statusEl.innerHTML = '<b>B ≡ A:</b> Có <b>vô số</b> đường thẳng đi qua 1 điểm! Vì vậy bắt buộc A, B phải <b>phân biệt</b>.';
+          } else {
+            statusEl.className = 'status-pill';
+            statusEl.innerHTML = 'A ≠ B ⇒ Xác định <b>duy nhất 1</b> đường thẳng d.';
+          }
+        });
+
+        return {
+          update(time, dt, pPoint, pLine) {
+            const targetMerge = st.coincide ? 1 : 0;
+            st.mergeT += (targetMerge - st.mergeT) * Math.min(1, dt * 6);
+
+            const baseB = new THREE.Vector3(
+              pA.x + 2.6 * Math.cos(st.angleB),
+              pA.y + 1.15 * Math.sin(st.angleB * 1.3) + 0.35,
+              pA.z + 2.1 * Math.sin(st.angleB)
+            );
+            pB.lerpVectors(baseB, pA, st.mergeT);
+
+            dotA.position.copy(pA);
+            dotB.position.copy(pB);
+            dotA.scale.setScalar(pPoint);
+            dotB.scale.setScalar(pPoint);
+
+            if (st.mergeT < 0.94) {
+              lineMain.visible = true;
+              pencilGroup.visible = false;
+              const dir = new THREE.Vector3().subVectors(pB, pA).normalize();
+              const halfLen = 4.2 * pLine;
+              const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+              orientCylinder(
+                lineMain,
+                mid.clone().addScaledVector(dir, -halfLen),
+                mid.clone().addScaledVector(dir, halfLen),
+                0.028
+              );
+              lblD.visible = true;
+              lblD.pos.copy(mid).addScaledVector(dir, 2.55);
+              lblB.visible = true;
+            } else {
+              lineMain.visible = false;
+              pencilGroup.visible = true;
+              pencilGroup.position.copy(pA);
+              pencilGroup.rotation.y = time * 0.55;
+              pencilGroup.rotation.x = Math.sin(time * 0.4) * 0.25;
+              const len = 3.2 * pLine;
+              pencilLines.forEach((ln) => {
+                const d = ln.userData.dir;
+                orientCylinder(ln, d.clone().multiplyScalar(-len), d.clone().multiplyScalar(len), 0.017);
+              });
+              lblD.visible = false;
+              lblB.visible = false;
+            }
+
+            lblA.pos.copy(pA);
+            lblA.el.textContent = st.mergeT >= 0.94 ? 'A ≡ B' : 'A';
+            lblB.pos.copy(pB);
+          }
+        };
+      }
+
+      // ----------------------------------------------------------------
+      // TC 2: 1 mặt phẳng duy nhất qua 3 điểm không thẳng hàng A, B, C
+      // ----------------------------------------------------------------
+      function buildTC2(uiContainer) {
+        const st = { distC: 1.0 }; // 1 = không thẳng hàng, 0 = thẳng hàng với AB
+
+        const pA = new THREE.Vector3(-1.85, -0.35, 0.3);
+        const pB = new THREE.Vector3(1.85, 0.25, -0.3);
+        const pC = new THREE.Vector3();
+
+        const dotA = createPointObj(COLORS.white, COLORS.blue);
+        const dotB = createPointObj(COLORS.white, COLORS.blue);
+        const dotC = createPointObj(COLORS.yellow, COLORS.yellow);
+        const lineAB = createCylinderLine(COLORS.blue, 0.65);
+        const edgeAC = createCylinderLine(COLORS.green, 0.55);
+        const edgeBC = createCylinderLine(COLORS.green, 0.55);
+
+        // Tam giác ABC
+        const triGeom = new THREE.BufferGeometry();
+        triGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+        const triMesh = new THREE.Mesh(
+          triGeom,
+          new THREE.MeshBasicMaterial({ color: COLORS.green, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })
+        );
+        triMesh.renderOrder = 2;
+
+        // Mặt phẳng duy nhất (ABC)
+        const mainPlane = createPlanePanel(5.4, 3.8, COLORS.blue, 0.22);
+
+        // Chùm vô số mặt phẳng xoay quanh trục AB khi C thẳng hàng
+        const bookGroup = new THREE.Group();
+        const bookPlanes = [];
+        const bookColors = [COLORS.blue, COLORS.purple, COLORS.yellow, COLORS.green, COLORS.red, COLORS.blue];
+        for (let i = 0; i < 6; i++) {
+          const pl = createPlanePanel(4.8, 3.0, bookColors[i], 0.16);
+          pl.rotation.x = (i / 6) * Math.PI;
+          bookGroup.add(pl);
+          bookPlanes.push(pl);
+        }
+        bookGroup.visible = false;
+
+        sceneRoot.add(dotA, dotB, dotC, lineAB, edgeAC, edgeBC, triMesh, mainPlane, bookGroup);
+
+        const lblA = registerLabel('A', '#ECEFF4');
+        const lblB = registerLabel('B', '#ECEFF4');
+        const lblC = registerLabel('C', '#FACC15');
+        const lblP = registerLabel('(ABC)', '#58C4DD');
+
+        uiContainer.innerHTML = `
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <span>Kéo <i>C</i> về thẳng hàng với <i>AB</i></span>
+              <span class="slider-val" id="tc2-val">Không thẳng hàng</span>
+            </div>
+            <input type="range" id="tc2-slider" class="warn-slider" min="0" max="1" step="0.01" value="1" />
+          </div>
+          <div class="status-pill" id="tc2-status">A, B, C không thẳng hàng ⇒ Xác định <b>duy nhất 1</b> mặt phẳng (ABC).</div>
+        `;
+
+        const slider = document.getElementById('tc2-slider');
+        const valEl = document.getElementById('tc2-val');
+        const statusEl = document.getElementById('tc2-status');
+
+        slider.addEventListener('input', (e) => {
+          st.distC = parseFloat(e.target.value);
+          if (st.distC <= 0.05) {
+            valEl.textContent = 'Thẳng hàng!';
+            statusEl.className = 'status-pill warn';
+            statusEl.innerHTML = '<b>A, B, C thẳng hàng:</b> Có <b>vô số</b> mặt phẳng cùng đi qua đường thẳng AB (như trang sách)!';
+          } else {
+            valEl.textContent = `d(C, AB) = ${(st.distC * 1.9).toFixed(2)}`;
+            statusEl.className = 'status-pill';
+            statusEl.innerHTML = 'A, B, C không thẳng hàng ⇒ Xác định <b>duy nhất 1</b> mặt phẳng (ABC).';
+          }
+        });
+
+        return {
+          update(time, dt, pPoint, pLine, pPlane) {
+            const midAB = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+            const abDir = new THREE.Vector3().subVectors(pB, pA).normalize();
+            // Hướng lệch của C
+            const perpDir = new THREE.Vector3(0.15, 0.72, 0.68).normalize();
+            pC.copy(midAB).addScaledVector(abDir, 0.25).addScaledVector(perpDir, st.distC * 1.95);
+
+            dotA.position.copy(pA); dotA.scale.setScalar(pPoint);
+            dotB.position.copy(pB); dotB.scale.setScalar(pPoint);
+            dotC.position.copy(pC); dotC.scale.setScalar(pPoint);
+
+            orientCylinder(lineAB, pA.clone().lerp(pB, 0), pA.clone().lerp(pB, pLine), 0.025);
+
+            const isCollinear = st.distC <= 0.05;
+            if (!isCollinear) {
+              mainPlane.visible = true;
+              bookGroup.visible = false;
+              triMesh.visible = true;
+              edgeAC.visible = true;
+              edgeBC.visible = true;
+
+              orientCylinder(edgeAC, pA, pA.clone().lerp(pC, pLine), 0.022);
+              orientCylinder(edgeBC, pB, pB.clone().lerp(pC, pLine), 0.022);
+
+              const pos = triMesh.geometry.attributes.position;
+              pos.setXYZ(0, pA.x, pA.y, pA.z);
+              pos.setXYZ(1, pB.x, pB.y, pB.z);
+              pos.setXYZ(2, pC.x, pC.y, pC.z);
+              pos.needsUpdate = true;
+              triMesh.material.opacity = 0.25 * pPlane;
+
+              // Định hướng mặt phẳng (ABC)
+              const normal = new THREE.Vector3().crossVectors(
+                new THREE.Vector3().subVectors(pB, pA),
+                new THREE.Vector3().subVectors(pC, pA)
+              ).normalize();
+              const u = abDir.clone();
+              const v = new THREE.Vector3().crossVectors(normal, u).normalize();
+              const rotMat = new THREE.Matrix4().makeBasis(u, v, normal);
+              mainPlane.position.copy(midAB).addScaledVector(v, 0.55 * st.distC);
+              mainPlane.quaternion.setFromRotationMatrix(rotMat);
+              mainPlane.scale.setScalar(Math.max(0.01, pPlane));
+
+              lblP.visible = true;
+              lblP.pos.copy(mainPlane.position).addScaledVector(u, 2.0).addScaledVector(v, 1.35);
+            } else {
+              mainPlane.visible = false;
+              triMesh.visible = false;
+              edgeAC.visible = false;
+              edgeBC.visible = false;
+              bookGroup.visible = true;
+
+              // Định hướng chùm mặt phẳng xoay quanh trục AB
+              const u = abDir.clone();
+              const ref = new THREE.Vector3(0, 1, 0);
+              const v = new THREE.Vector3().crossVectors(ref, u).normalize();
+              const w = new THREE.Vector3().crossVectors(u, v).normalize();
+              const rotMat = new THREE.Matrix4().makeBasis(u, v, w);
+              bookGroup.position.copy(midAB);
+              bookGroup.quaternion.setFromRotationMatrix(rotMat);
+              bookGroup.scale.setScalar(Math.max(0.01, pPlane));
+              bookPlanes.forEach((pl, idx) => {
+                pl.rotation.x = (idx / bookPlanes.length) * Math.PI + time * 0.45;
+              });
+              lblP.visible = false;
+            }
+
+            lblA.pos.copy(pA);
+            lblB.pos.copy(pB);
+            lblC.pos.copy(pC);
+          }
+        };
+      }
+
+      // ----------------------------------------------------------------
+      // TC 3: A, B ∈ (P) ⇒ AB ⊂ (P) (có nét đứt phần xuyên xuống dưới (P))
+      // ----------------------------------------------------------------
+      function buildTC3(uiContainer) {
+        const st = { tM: 0.62, hB: 0.0 };
+
+        const planeP = createPlanePanel(6.0, 4.4, COLORS.blue, 0.22);
+        planeP.rotation.x = -Math.PI / 2;
+        sceneRoot.add(planeP);
+
+        const pA = new THREE.Vector3(-1.35, 0, 0.45);
+        const pB = new THREE.Vector3(1.35, 0, -0.45);
+        const pM = new THREE.Vector3();
+
+        const dotA = createPointObj(COLORS.white, COLORS.blue);
+        const dotB = createPointObj(COLORS.yellow, COLORS.yellow);
+        const dotM = createPointObj(COLORS.green, COLORS.green);
+
+        const lineAbove = createCylinderLine(COLORS.yellow, 0.72);
+        const lineBelowSolid = createCylinderLine(COLORS.yellow, 0.72);
+        const lineBelowDash = createDashedLine(COLORS.yellow);
+
+        sceneRoot.add(dotA, dotB, dotM, lineAbove, lineBelowSolid, lineBelowDash);
+
+        const lblA = registerLabel('A', '#ECEFF4');
+        const lblB = registerLabel('B', '#FACC15');
+        const lblM = registerLabel('M', '#83C167');
+        const lblP = registerLabel('(P)', '#58C4DD');
+        const lblStatus = registerLabel('M ∈ (P)', '#83C167', true);
+        lblStatus.offset.set(0, 0.52, 0);
+
+        uiContainer.innerHTML = `
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <span>Di chuyển điểm <i>M</i> dọc đường thẳng <i>d</i></span>
+              <span class="slider-val" id="tc3-mval">t = 0.62</span>
+            </div>
+            <input type="range" id="tc3-mslider" class="green-slider" min="-0.45" max="1.45" step="0.01" value="0.62" />
+          </div>
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <span>Phản ví dụ: Nhấc điểm <i>B</i> khỏi (<i>P</i>)</span>
+              <span class="slider-val" id="tc3-hval" style="color:var(--manim-red);">h = 0.00</span>
+            </div>
+            <input type="range" id="tc3-hslider" class="warn-slider" min="0" max="2.1" step="0.02" value="0" />
+          </div>
+          <div class="status-pill" id="tc3-status">A, B ∈ (P) ⇒ Mọi điểm M trên đường thẳng AB đều nằm trong (P).</div>
+        `;
+
+        const mSlider = document.getElementById('tc3-mslider');
+        const mVal = document.getElementById('tc3-mval');
+        const hSlider = document.getElementById('tc3-hslider');
+        const hVal = document.getElementById('tc3-hval');
+        const statusEl = document.getElementById('tc3-status');
+
+        mSlider.addEventListener('input', (e) => {
+          st.tM = parseFloat(e.target.value);
+          mVal.textContent = `t = ${st.tM.toFixed(2)}`;
+        });
+
+        hSlider.addEventListener('input', (e) => {
+          st.hB = parseFloat(e.target.value);
+          hVal.textContent = `h = ${st.hB.toFixed(2)}`;
+          if (st.hB > 0.02) {
+            statusEl.className = 'status-pill warn';
+            statusEl.innerHTML = '<b>B ∉ (P):</b> Đường thẳng d chỉ có <b>1 điểm chung duy nhất A</b> với (P) → d cắt (P) (phần xuyên xuống dưới vẽ nét đứt).';
+          } else {
+            statusEl.className = 'status-pill';
+            statusEl.innerHTML = 'A, B ∈ (P) ⇒ Mọi điểm M trên đường thẳng AB đều nằm trong (P).';
+          }
+        });
+
+        return {
+          update(time, dt, pPoint, pLine, pPlane) {
+            planeP.scale.setScalar(Math.max(0.01, pPlane));
+
+            pB.set(1.35, st.hB, -0.45);
+            pM.copy(pA).lerp(pB, st.tM);
+
+            dotA.position.copy(pA); dotA.scale.setScalar(pPoint);
+            dotB.position.copy(pB); dotB.scale.setScalar(pPoint);
+            dotM.position.copy(pM); dotM.scale.setScalar(pPoint);
+
+            const dir = new THREE.Vector3().subVectors(pB, pA).normalize();
+            const lenPos = 3.6 * pLine;
+            const lenNeg = 2.2 * pLine;
+            const pPosEnd = pA.clone().addScaledVector(dir, lenPos);
+            const pNegEnd = pA.clone().addScaledVector(dir, -lenNeg);
+
+            if (st.hB <= 0.02) {
+              // Nằm trọn trên (P): vẽ nét liền toàn bộ
+              orientCylinder(lineAbove, pNegEnd, pPosEnd, 0.025);
+              lineBelowSolid.visible = false;
+              lineBelowDash.visible = false;
+              lblStatus.el.textContent = 'M ∈ (P)';
+              lblStatus.el.className = 'math-label tag-badge';
+            } else {
+              // Cắt (P) tại A: xét camera đang ở trên hay dưới (P)
+              const camAbove = camera.position.y >= 0;
+              if (camAbove) {
+                orientCylinder(lineAbove, pA, pPosEnd, 0.025);
+                lineBelowSolid.visible = false;
+                lineBelowDash.visible = true;
+                updateDashedLine(lineBelowDash, pA, pNegEnd);
+              } else {
+                orientCylinder(lineBelowSolid, pA, pNegEnd, 0.025);
+                lineAbove.visible = false;
+                lineBelowDash.visible = true;
+                updateDashedLine(lineBelowDash, pA, pPosEnd);
+              }
+
+              const mOnP = Math.abs(pM.y) < 0.04;
+              lblStatus.el.textContent = mOnP ? 'M ≡ A ∈ (P)' : 'M ∉ (P)';
+              lblStatus.el.className = mOnP ? 'math-label tag-badge' : 'math-label tag-badge danger';
+            }
+
+            lblA.pos.copy(pA);
+            lblB.pos.copy(pB);
+            lblM.pos.copy(pM);
+            lblStatus.pos.copy(pM);
+            lblP.pos.set(2.45, 0, 1.75);
+          }
+        };
+      }
+
+      // ----------------------------------------------------------------
+      // TC 4: Tồn tại 4 điểm không đồng phẳng (Tứ diện ABCD tự động nét đứt)
+      // ----------------------------------------------------------------
+      function buildTC4(uiContainer) {
+        const st = { hD: 2.05 };
+
+        const planeABC = createPlanePanel(5.8, 4.4, COLORS.blue, 0.16);
+        planeABC.rotation.x = -Math.PI / 2;
+        planeABC.position.y = -0.65;
+        sceneRoot.add(planeABC);
+
+        const baseY = -0.65;
+        const V = [
+          new THREE.Vector3(-1.65, baseY, 0.85),  // A
+          new THREE.Vector3(0.35, baseY, 1.55),   // B
+          new THREE.Vector3(1.75, baseY, -0.75),  // C
+          new THREE.Vector3(-0.15, baseY + st.hD, 0.1) // D
+        ];
+
+        const FACES = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]];
+        const EDGES = [
+          { i: 0, j: 1, faces: [0, 1] },
+          { i: 1, j: 2, faces: [0, 3] },
+          { i: 2, j: 0, faces: [0, 2] },
+          { i: 0, j: 3, faces: [1, 2] },
+          { i: 1, j: 3, faces: [1, 3] },
+          { i: 2, j: 3, faces: [2, 3] }
+        ];
+
+        const faceMeshes = [];
+        for (let f = 0; f < 4; f++) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+          const m = new THREE.Mesh(
+            g,
+            new THREE.MeshPhysicalMaterial({
+              color: f === 0 ? COLORS.green : COLORS.blue,
+              transparent: true,
+              opacity: f === 0 ? 0.22 : 0.14,
+              side: THREE.DoubleSide,
+              depthWrite: false
+            })
+          );
+          m.renderOrder = 2;
+          sceneRoot.add(m);
+          faceMeshes.push(m);
+        }
+
+        const edgeObjs = EDGES.map((def) => {
+          const solid = createCylinderLine(COLORS.blue, 0.6);
+          const dash = createDashedLine(COLORS.hidden);
+          sceneRoot.add(solid, dash);
+          return { def, solid, dash };
+        });
+
+        const dots = [
+          createPointObj(COLORS.white, COLORS.blue),
+          createPointObj(COLORS.white, COLORS.blue),
+          createPointObj(COLORS.white, COLORS.blue),
+          createPointObj(COLORS.yellow, COLORS.yellow)
+        ];
+        dots.forEach(d => sceneRoot.add(d));
+
+        const lbls = [
+          registerLabel('A', '#ECEFF4'),
+          registerLabel('B', '#ECEFF4'),
+          registerLabel('C', '#ECEFF4'),
+          registerLabel('D', '#FACC15')
+        ];
+        const lblP = registerLabel('(ABC)', '#58C4DD');
+
+        uiContainer.innerHTML = `
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <span>Độ cao <i>h</i> của điểm <i>D</i> so với (<i>ABC</i>)</span>
+              <span class="slider-val" id="tc4-val">h = 2.05</span>
+            </div>
+            <input type="range" id="tc4-slider" class="green-slider" min="0" max="2.4" step="0.02" value="2.05" />
+          </div>
+          <button class="action-btn" id="tc4-btn">👁 Nhìn ngang mặt phẳng (ABC)</button>
+          <div class="status-pill" id="tc4-status">D ∉ (ABC) ⇒ 4 điểm <b>không đồng phẳng</b>, tạo thành tứ diện ABCD.</div>
+        `;
+
+        const slider = document.getElementById('tc4-slider');
+        const valEl = document.getElementById('tc4-val');
+        const statusEl = document.getElementById('tc4-status');
+
+        slider.addEventListener('input', (e) => {
+          st.hD = parseFloat(e.target.value);
+          valEl.textContent = `h = ${st.hD.toFixed(2)}`;
+          if (st.hD <= 0.04) {
+            statusEl.className = 'status-pill warn';
+            statusEl.innerHTML = '<b>h = 0:</b> Bốn điểm A, B, C, D <b>đồng phẳng</b> (cùng nằm trên mặt phẳng (ABC)).';
+          } else {
+            statusEl.className = 'status-pill';
+            statusEl.innerHTML = 'D ∉ (ABC) ⇒ 4 điểm <b>không đồng phẳng</b>, tạo thành tứ diện ABCD.';
+          }
+        });
+
+        document.getElementById('tc4-btn').addEventListener('click', () => {
+          tweenCameraToSpherical(0.35, Math.PI / 2 - 0.04, 6.8, 0.9);
+        });
+
+        const tmp1 = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmpN = new THREE.Vector3();
+        const tmpC = new THREE.Vector3(), tmpG = new THREE.Vector3(), tmpView = new THREE.Vector3();
+
+        return {
+          update(time, dt, pPoint, pLine, pPlane) {
+            planeABC.scale.setScalar(Math.max(0.01, pPlane));
+            V[3].y = baseY + st.hD;
+
+            // Trọng tâm G
+            tmpG.set(0, 0, 0);
+            V.forEach(v => tmpG.add(v));
+            tmpG.multiplyScalar(0.25);
+
+            for (let i = 0; i < 4; i++) {
+              dots[i].position.copy(V[i]);
+              dots[i].scale.setScalar(pPoint);
+              lbls[i].pos.copy(V[i]);
+            }
+
+            // Cập nhật 4 mặt & xác định mặt hướng về camera
+            const isFlat = st.hD <= 0.04;
+            const faceFront = [true, true, true, true];
+
+            for (let f = 0; f < 4; f++) {
+              const [i0, i1, i2] = FACES[f];
+              const v0 = V[i0], v1 = V[i1], v2 = V[i2];
+              const pos = faceMeshes[f].geometry.attributes.position;
+              pos.setXYZ(0, v0.x, v0.y, v0.z);
+              pos.setXYZ(1, v1.x, v1.y, v1.z);
+              pos.setXYZ(2, v2.x, v2.y, v2.z);
+              pos.needsUpdate = true;
+              faceMeshes[f].visible = !isFlat || f === 0;
+              faceMeshes[f].material.opacity = (f === 0 ? 0.22 : 0.14) * pPlane;
+
+              if (!isFlat) {
+                tmp1.subVectors(v1, v0);
+                tmp2.subVectors(v2, v0);
+                tmpN.crossVectors(tmp1, tmp2);
+                tmpC.copy(v0).add(v1).add(v2).multiplyScalar(1 / 3);
+                if (tmpN.dot(tmpC.clone().sub(tmpG)) < 0) tmpN.negate();
+                tmpView.subVectors(camera.position, tmpC);
+                faceFront[f] = tmpN.dot(tmpView) > 0;
+              }
+            }
+
+            // Cập nhật 6 cạnh với nét liền / nét đứt tự động
+            edgeObjs.forEach((eo) => {
+              const { i, j, faces } = eo.def;
+              const p1 = V[i];
+              const p2 = p1.clone().lerp(V[j], pLine);
+              const visibleSolid = isFlat || faceFront[faces[0]] || faceFront[faces[1]];
+              if (visibleSolid) {
+                orientCylinder(eo.solid, p1, p2, 0.023);
+                eo.dash.visible = false;
+              } else {
+                eo.solid.visible = false;
+                eo.dash.visible = true;
+                updateDashedLine(eo.dash, p1, p2);
+              }
+            });
+
+            lblP.pos.set(2.35, baseY, 1.75);
+          }
+        };
+      }
+
+      // ----------------------------------------------------------------
+      // TC 5: Giao tuyến d = (P) ∩ (Q) của hai mặt phẳng phân biệt
+      // ----------------------------------------------------------------
+      function buildTC5(uiContainer) {
+        const st = { angleDeg: 72 };
+
+        // Hai mặt phẳng giao nhau dọc trục Z (x = 0, y = 0)
+        const planeP = createPlanePanel(4.2, 4.6, COLORS.blue, 0.24);
+        const planeQ = createPlanePanel(4.2, 4.6, COLORS.purple, 0.24);
+
+        const pivotP = new THREE.Group();
+        planeP.rotation.x = -Math.PI / 2;
+        pivotP.add(planeP);
+
+        const pivotQ = new THREE.Group();
+        planeQ.rotation.x = -Math.PI / 2;
+        pivotQ.add(planeQ);
+
+        const lineD = createCylinderLine(COLORS.yellow, 0.95);
+        const dotM = createPointObj(COLORS.white, COLORS.yellow);
+        const dotN = createPointObj(COLORS.green, COLORS.green);
+
+        sceneRoot.add(pivotP, pivotQ, lineD, dotM, dotN);
+
+        const lblP = registerLabel('(P)', '#58C4DD');
+        const lblQ = registerLabel('(Q)', '#C678DD');
+        const lblD = registerLabel('d', '#FACC15');
+        const lblM = registerLabel('M', '#ECEFF4');
+        const lblN = registerLabel('N', '#83C167');
+
+        uiContainer.innerHTML = `
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <span>Mở góc giữa (<i>P</i>) và (<i>Q</i>)</span>
+              <span class="slider-val" id="tc5-val">72°</span>
+            </div>
+            <input type="range" id="tc5-slider" min="25" max="155" step="1" value="72" />
+          </div>
+          <button class="action-btn purple" id="tc5-btn">👁 Nhìn dọc theo giao tuyến d</button>
+          <div class="status-pill">Mọi điểm chung M, N của (P) và (Q) đều thẳng hàng và nằm trên giao tuyến duy nhất <b>d</b>.</div>
+        `;
+
+        const slider = document.getElementById('tc5-slider');
+        const valEl = document.getElementById('tc5-val');
+        slider.addEventListener('input', (e) => {
+          st.angleDeg = parseFloat(e.target.value);
+          valEl.textContent = st.angleDeg + '°';
+        });
+
+        document.getElementById('tc5-btn').addEventListener('click', () => {
+          tweenCameraToSpherical(0.0, Math.PI / 2 - 0.08, 6.8, 0.9);
+        });
+
+        return {
+          update(time, dt, pPoint, pLine, pPlane) {
+            const halfRad = (st.angleDeg * Math.PI / 180) / 2;
+            pivotP.rotation.z = halfRad;
+            pivotQ.rotation.z = -halfRad;
+            pivotP.scale.setScalar(Math.max(0.01, pPlane));
+            pivotQ.scale.setScalar(Math.max(0.01, pPlane));
+
+            const zHalf = 2.65 * pLine;
+            orientCylinder(lineD, new THREE.Vector3(0, 0, -zHalf), new THREE.Vector3(0, 0, zHalf), 0.032);
+
+            const pM = new THREE.Vector3(0, 0, -0.85);
+            const pN = new THREE.Vector3(0, 0, 0.95 + Math.sin(time * 1.1) * 0.45);
+            dotM.position.copy(pM); dotM.scale.setScalar(pPoint);
+            dotN.position.copy(pN); dotN.scale.setScalar(pPoint);
+
+            lblM.pos.copy(pM);
+            lblN.pos.copy(pN);
+            lblD.pos.set(0, 0.15, 2.35);
+
+            // Tính vị trí nhãn (P) và (Q) theo góc xoay
+            lblP.pos.set(1.75 * Math.cos(halfRad), 1.75 * Math.sin(halfRad), 1.65);
+            lblQ.pos.set(-1.75 * Math.cos(halfRad), 1.75 * Math.sin(halfRad), 1.65);
+          }
+        };
+      }
+
+      // ----------------------------------------------------------------
+      // TC 6: Hình học phẳng đúng trên mỗi mặt phẳng (Đường trung bình MN)
+      // ----------------------------------------------------------------
+      function buildTC6(uiContainer) {
+        const st = { tiltDeg: 34 };
+
+        const planeGroup = new THREE.Group();
+        sceneRoot.add(planeGroup);
+
+        const planeP = createPlanePanel(5.8, 4.4, COLORS.blue, 0.20);
+        planeGroup.add(planeP);
+
+        // Tọa độ tam giác ABC nằm trọn trong mặt phẳng cục bộ z = 0
+        const locA = new THREE.Vector3(-0.2, 1.45, 0.01);
+        const locB = new THREE.Vector3(-1.85, -1.15, 0.01);
+        const locC = new THREE.Vector3(1.95, -1.15, 0.01);
+        const locM = new THREE.Vector3().addVectors(locA, locB).multiplyScalar(0.5);
+        const locN = new THREE.Vector3().addVectors(locA, locC).multiplyScalar(0.5);
+
+        const triGeom = new THREE.BufferGeometry();
+        triGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+          locA.x, locA.y, 0.008,
+          locB.x, locB.y, 0.008,
+          locC.x, locC.y, 0.008
+        ]), 3));
+        const triMesh = new THREE.Mesh(
+          triGeom,
+          new THREE.MeshBasicMaterial({ color: COLORS.blue, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+        );
+        planeGroup.add(triMesh);
+
+        const eAB = createCylinderLine(COLORS.white, 0.45);
+        const eAC = createCylinderLine(COLORS.white, 0.45);
+        const eBC = createCylinderLine(COLORS.yellow, 0.78);
+        const eMN = createCylinderLine(COLORS.green, 0.90);
+        planeGroup.add(eAB, eAC, eBC, eMN);
+
+        // Vạch đánh dấu 2 đoạn bằng nhau trên AB và AC
+        function makeTick(pMid, dirEdge, colorHex) {
+          const perp = new THREE.Vector3(-dirEdge.y, dirEdge.x, 0).normalize();
+          const tick = createCylinderLine(colorHex, 0.75);
+          orientCylinder(
+            tick,
+            pMid.clone().addScaledVector(perp, -0.11),
+            pMid.clone().addScaledVector(perp, 0.11),
+            0.015
+          );
+          return tick;
+        }
+        const dirAB = new THREE.Vector3().subVectors(locB, locA).normalize();
+        const dirAC = new THREE.Vector3().subVectors(locC, locA).normalize();
+        planeGroup.add(
+          makeTick(locA.clone().lerp(locM, 0.5), dirAB, COLORS.green),
+          makeTick(locM.clone().lerp(locB, 0.5), dirAB, COLORS.green),
+          makeTick(locA.clone().lerp(locN, 0.5), dirAC, COLORS.purple),
+          makeTick(locN.clone().lerp(locC, 0.5), dirAC, COLORS.purple)
+        );
+
+        const dA = createPointObj(COLORS.white, COLORS.blue); dA.position.copy(locA);
+        const dB = createPointObj(COLORS.yellow, COLORS.yellow); dB.position.copy(locB);
+        const dC = createPointObj(COLORS.yellow, COLORS.yellow); dC.position.copy(locC);
+        const dM = createPointObj(COLORS.green, COLORS.green); dM.position.copy(locM);
+        const dN = createPointObj(COLORS.green, COLORS.green); dN.position.copy(locN);
+        planeGroup.add(dA, dB, dC, dM, dN);
+
+        const lblA = registerLabel('A', '#ECEFF4');
+        const lblB = registerLabel('B', '#FACC15');
+        const lblC = registerLabel('C', '#FACC15');
+        const lblM = registerLabel('M', '#83C167');
+        const lblN = registerLabel('N', '#83C167');
+        const lblP = registerLabel('(P)', '#58C4DD');
+
+        uiContainer.innerHTML = `
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <span>Độ nghiêng mặt phẳng (<i>P</i>) trong 3D</span>
+              <span class="slider-val" id="tc6-val">34°</span>
+            </div>
+            <input type="range" id="tc6-slider" class="green-slider" min="0" max="65" step="1" value="34" />
+          </div>
+          <button class="action-btn" id="tc6-btn">📐 Chuyển góc nhìn vuông góc với (P)</button>
+          <div class="status-pill">Dù (P) nghiêng thế nào trong 3D, trên (P) vẫn luôn có <b>MN ∥ BC</b> và <b>MN = ½ BC</b>!</div>
+        `;
+
+        const slider = document.getElementById('tc6-slider');
+        const valEl = document.getElementById('tc6-val');
+        slider.addEventListener('input', (e) => {
+          st.tiltDeg = parseFloat(e.target.value);
+          valEl.textContent = st.tiltDeg + '°';
+        });
+
+        document.getElementById('tc6-btn').addEventListener('click', () => {
+          // Hướng pháp tuyến cục bộ (0, 0, 1) chuyển sang tọa độ thế giới
+          planeGroup.updateMatrixWorld();
+          const normalWorld = new THREE.Vector3(0, 0, 1).applyQuaternion(planeGroup.quaternion).normalize();
+          tweenCameraToPosition(normalWorld.multiplyScalar(6.5), 0.95);
+        });
+
+        const wA = new THREE.Vector3(), wB = new THREE.Vector3(), wC = new THREE.Vector3();
+        const wM = new THREE.Vector3(), wN = new THREE.Vector3(), wP = new THREE.Vector3();
+
+        return {
+          update(time, dt, pPoint, pLine, pPlane) {
+            const rad = st.tiltDeg * Math.PI / 180;
+            planeGroup.rotation.set(-rad, 0.22 * Math.sin(rad), 0.14 * Math.sin(rad));
+            planeP.scale.setScalar(Math.max(0.01, pPlane));
+
+            orientCylinder(eAB, locA, locA.clone().lerp(locB, pLine), 0.022);
+            orientCylinder(eAC, locA, locA.clone().lerp(locC, pLine), 0.022);
+            orientCylinder(eBC, locB, locB.clone().lerp(locC, pLine), 0.028);
+            orientCylinder(eMN, locM, locM.clone().lerp(locN, pLine), 0.028);
+
+            [dA, dB, dC, dM, dN].forEach(d => d.scale.setScalar(pPoint));
+
+            planeGroup.updateMatrixWorld();
+            lblA.pos.copy(wA.copy(locA).applyMatrix4(planeGroup.matrixWorld));
+            lblB.pos.copy(wB.copy(locB).applyMatrix4(planeGroup.matrixWorld));
+            lblC.pos.copy(wC.copy(locC).applyMatrix4(planeGroup.matrixWorld));
+            lblM.pos.copy(wM.copy(locM).applyMatrix4(planeGroup.matrixWorld));
+            lblN.pos.copy(wN.copy(locN).applyMatrix4(planeGroup.matrixWorld));
+            lblP.pos.copy(wP.set(2.35, 1.75, 0.02).applyMatrix4(planeGroup.matrixWorld));
+          }
+        };
+      }
+
+      // ================================================================
+      // 5. CHUYỂN ĐỔI GIỮA 6 TÍNH CHẤT & GẮN SỰ KIỆN UI
+      // ================================================================
+      const axiomBadgeEl = document.getElementById('axiom-badge');
+      const axiomTextEl = document.getElementById('axiom-text');
+      const axiomSymbolEl = document.getElementById('axiom-symbol');
+      const axiomRealEl = document.getElementById('axiom-realworld');
+      const interactiveArea = document.getElementById('interactive-area');
+
+      function loadAxiom(tcNum) {
+        currentTC = tcNum;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.tc) === tcNum);
+        });
+
+        const info = AXIOMS[tcNum];
+        axiomBadgeEl.textContent = info.badge;
+        axiomTextEl.textContent = info.text;
+        axiomSymbolEl.textContent = info.symbol;
+        axiomRealEl.textContent = info.realworld;
+
+        clearSceneRoot();
+        interactiveArea.innerHTML = '';
+
+        if (tcNum === 1) activeController = buildTC1(interactiveArea);
+        else if (tcNum === 2) activeController = buildTC2(interactiveArea);
+        else if (tcNum === 3) activeController = buildTC3(interactiveArea);
+        else if (tcNum === 4) activeController = buildTC4(interactiveArea);
+        else if (tcNum === 5) activeController = buildTC5(interactiveArea);
+        else if (tcNum === 6) activeController = buildTC6(interactiveArea);
+
+        tweenCameraToSpherical(DEFAULT_VIEW.theta, DEFAULT_VIEW.phi, DEFAULT_VIEW.radius, 0.7);
+        triggerManimAnim();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadAxiom(Number(btn.dataset.tc)));
+      });
+
+      document.getElementById('btn-replay').addEventListener('click', triggerManimAnim);
+
+      const btnRotate = document.getElementById('btn-rotate');
+      btnRotate.addEventListener('click', () => {
+        camCtrl.autoRotate = !camCtrl.autoRotate;
+        btnRotate.classList.toggle('active', camCtrl.autoRotate);
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        tweenCameraToSpherical(DEFAULT_VIEW.theta, DEFAULT_VIEW.phi, DEFAULT_VIEW.radius, 0.8);
+      });
+
+      const btnGrid = document.getElementById('btn-grid');
+      btnGrid.addEventListener('click', () => {
+        floorGrid.visible = !floorGrid.visible;
+        btnGrid.classList.toggle('active', floorGrid.visible);
+      });
+
+      // Ngăn kéo Mobile
+      const infoPanel = document.getElementById('info-panel');
+      document.getElementById('btn-open-drawer').addEventListener('click', () => infoPanel.classList.add('open'));
+      document.getElementById('btn-close-drawer').addEventListener('click', () => infoPanel.classList.remove('open'));
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // ================================================================
+      // 6. VÒNG LẶP ANIMATION CHÍNH
+      // ================================================================
+      let prevTime = performance.now() / 1000;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const now = performance.now() / 1000;
+        const dt = Math.min(0.05, now - prevTime);
+        prevTime = now;
+
+        // Cập nhật Camera Tween hoặc Damped Orbit
+        if (camCtrl.tween) {
+          const t = Math.min(1, (now - camCtrl.tween.startTime) / camCtrl.tween.duration);
+          const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          camCtrl.theta = camCtrl.tween.startTheta + (camCtrl.tween.endTheta - camCtrl.tween.startTheta) * ease;
+          camCtrl.phi = camCtrl.tween.startPhi + (camCtrl.tween.endPhi - camCtrl.tween.startPhi) * ease;
+          camCtrl.radius = camCtrl.tween.startRadius + (camCtrl.tween.endRadius - camCtrl.tween.startRadius) * ease;
+          camCtrl.targetTheta = camCtrl.theta;
+          camCtrl.targetPhi = camCtrl.phi;
+          camCtrl.targetRadius = camCtrl.radius;
+          if (t >= 1) camCtrl.tween = null;
+        } else {
+          if (camCtrl.autoRotate && !camCtrl.isDragging) {
+            camCtrl.targetTheta += dt * 0.45;
+          }
+          const damp = 1 - Math.exp(-dt * 9);
+          camCtrl.theta += (camCtrl.targetTheta - camCtrl.theta) * damp;
+          camCtrl.phi += (camCtrl.targetPhi - camCtrl.phi) * damp;
+          camCtrl.radius += (camCtrl.targetRadius - camCtrl.radius) * damp;
+        }
+        applyCameraFromSpherical();
+
+        // Tiến độ hiệu ứng Manim Draw-in
+        let pPoint = 1, pLine = 1, pPlane = 1, labelAlpha = 1;
+        if (animState.active) {
+          const u = Math.min(1, (now - animState.startTime) / animState.duration);
+          pPoint = Math.min(1, u / 0.35);
+          pPoint = 1 - Math.pow(1 - pPoint, 3);
+          pLine = Math.max(0, Math.min(1, (u - 0.15) / 0.55));
+          pLine = 1 - Math.pow(1 - pLine, 3);
+          pPlane = Math.max(0, Math.min(1, (u - 0.35) / 0.50));
+          pPlane = 1 - Math.pow(1 - pPlane, 3);
+          labelAlpha = Math.max(0, Math.min(1, (u - 0.45) / 0.45));
+          if (u >= 1) animState.active = false;
+        }
+
+        if (activeController) {
+          activeController.update(now, dt, pPoint, pLine, pPlane);
+        }
+
+        renderLabels(labelAlpha);
+        renderer.render(scene, camera);
+      }
+
+      window.onload = function () {
+        loadAxiom(1);
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>

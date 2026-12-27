@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng 2: Ma trận tích hợp Gemini 5 bài học Chương IV — Toán 11 KNTT</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface2: #162238;
+      --border: rgba(88, 196, 221, 0.22);
+      --blue: #58C4DD;
+      --yellow: #FACC15;
+      --green: #83C167;
+      --purple: #C678DD;
+      --text: #ECEFF4;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #0f172a 0%, #050811 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh; line-height: 1.55;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .nav-home {
+      text-decoration: none; color: var(--blue); font-weight: 700; font-size: 13.5px;
+      padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: rgba(88, 196, 221, 0.08);
+    }
+    header h1 { font-size: 15px; }
+    header h1 span { color: var(--yellow); }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 56px; }
+    .intro { margin-bottom: 20px; color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px;
+    }
+    @media (max-width: 820px) { .card { grid-template-columns: 1fr; } }
+    .lesson-tag {
+      display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--blue);
+      background: rgba(88,196,221,0.14); border: 1px solid rgba(88,196,221,0.3);
+      padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .card h2 { font-size: 18px; margin-bottom: 8px; color: var(--yellow); }
+    .meta { font-size: 13.5px; color: #cbd5e1; margin-bottom: 8px; }
+    .meta strong { color: var(--text); }
+    .links-box {
+      background: var(--surface2); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px; justify-content: center;
+    }
+    .links-box h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 2px; }
+    .btn-link {
+      text-decoration: none; color: var(--text); font-size: 13px; font-weight: 600;
+      padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(148,163,184,0.22);
+      background: rgba(15, 23, 42, 0.85); display: flex; justify-content: space-between; align-items: center;
+      transition: 0.15s;
+    }
+    .btn-link:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-link.primary { border-color: rgba(88,196,221,0.45); background: rgba(88,196,221,0.12); color: var(--blue); }
+    .btn-link.doc { border-color: rgba(131,193,103,0.4); background: rgba(131,193,103,0.1); color: var(--green); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="nav-home" href="../">← Trang chủ</a>
+    <h1><span>QR 2 — Bảng 2:</span> Ma trận sản phẩm 05 bài học Chương IV</h1>
+  </header>
+
+  <main>
+    <p class="intro">Tổng hợp toàn bộ mô hình 3D tương tác (HTML/Three.js) và học liệu dạy học tích hợp Google Gemini theo tiến trình 05 bài học Chương IV – Toán 11 (SGK Kết nối tri thức).</p>
+
+    <div class="grid">
+      <section class="card">
+        <div>
+          <span class="lesson-tag">Bài 10</span>
+          <h2>Đường thẳng và mặt phẳng trong không gian</h2>
+          <p class="meta"><strong>Trọng tâm:</strong> Các tính chất thừa nhận; 03 cách xác định mặt phẳng; hình chóp, tứ diện; tìm giao tuyến 2 mặt phẳng và giao điểm đường – mặt.</p>
+          <p class="meta"><strong>Ứng dụng Gemini:</strong> Sinh mô hình 3D xoay được minh họa 6 tính chất thừa nhận, mô hình tứ diện quan sát trực quan, tạo sơ đồ tư duy 3 bước.</p>
+        </div>
+        <div class="links-box">
+          <h3>Sản phẩm dạy học thu được</h3>
+          <a class="btn-link primary" href="../models/bai10_tinh_chat_thua_nhan.html">🧊 Mô hình 3D: 6 Tính chất thừa nhận <span>→</span></a>
+          <a class="btn-link primary" href="../models/bai10_tu_dien.html">🧊 Mô hình 3D: Hình tứ diện trực quan <span>→</span></a>
+          <a class="btn-link doc" href="hoc-lieu.html#bai10-mindmap">📄 Sơ đồ tư duy 3 bước tìm giao điểm <span>→</span></a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div>
+          <span class="lesson-tag">Bài 11</span>
+          <h2>Hai đường thẳng song song</h2>
+          <p class="meta"><strong>Trọng tâm:</strong> Vị trí tương đối 2 đường thẳng (đồng phẳng/chéo nhau); Định lí giao tuyến 3 mặt phẳng; Hệ quả xác định mặt phẳng qua 2 đường song song.</p>
+          <p class="meta"><strong>Ứng dụng Gemini:</strong> Tạo góc xoay 3D phân biệt đường chéo nhau và cắt nhau; Trợ lý Socratic gợi mở chứng minh bằng đường trung bình, Thales phẳng.</p>
+        </div>
+        <div class="links-box">
+          <h3>Sản phẩm dạy học thu được</h3>
+          <a class="btn-link primary" href="../models/bai11_giao_tuyen_3_mat_phang.html">🧊 Mô hình 3D: Giao tuyến 3 mặt phẳng <span>→</span></a>
+          <a class="btn-link doc" href="hoc-lieu.html#bai11-phieu">📄 Bộ phiếu bài tập phân hóa 3 mức + Gợi ý Socratic <span>→</span></a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div>
+          <span class="lesson-tag">Bài 12</span>
+          <h2>Đường thẳng và mặt phẳng song song</h2>
+          <p class="meta"><strong>Trọng tâm:</strong> 3 vị trí tương đối; Định lí 1 (dấu hiệu d // (P)), Định lí 2 (tính chất giao tuyến). HS hay quên điều kiện d ⊄ (P).</p>
+          <p class="meta"><strong>Ứng dụng Gemini:</strong> Tạo phản ví dụ thiếu điều kiện; sinh bài toán thực tiễn về hệ dầm cầu, giàn giáo song song mặt sàn; dựng mô phỏng giao tuyến động.</p>
+        </div>
+        <div class="links-box">
+          <h3>Sản phẩm dạy học thu được</h3>
+          <a class="btn-link primary" href="../models/bai12_hinh_chop_giao_tuyen.html">🧊 Mô hình 3D: Hình chóp &amp; Giao tuyến động <span>→</span></a>
+          <a class="btn-link primary" href="../models/bai12_dam_cau_thuc_tien.html">🧊 Mô hình 3D: Nhịp dầm cầu thực tiễn <span>→</span></a>
+          <a class="btn-link doc" href="hoc-lieu.html#bai12-thuctien">📄 Phiếu Error Analysis &amp; Bài toán cầu Hoàng Văn Thụ <span>→</span></a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div>
+          <span class="lesson-tag">Bài 13</span>
+          <h2>Hai mặt phẳng song song</h2>
+          <p class="meta"><strong>Trọng tâm:</strong> Định lí nhận biết (P) // (Q) (cần 2 đường cắt nhau); Định lí Thales trong không gian; Hình lăng trụ và hình hộp.</p>
+          <p class="meta"><strong>Ứng dụng Gemini:</strong> Mô phỏng mặt phẳng cắt song song đáy bằng thanh trượt động; minh họa trực quan mở rộng Thales 2D → 3D và tỉ số diện tích mặt cắt.</p>
+        </div>
+        <div class="links-box">
+          <h3>Sản phẩm dạy học thu được</h3>
+          <a class="btn-link primary" href="../models/bai13_hai_mat_phang_song_song.html">🧊 Mô hình 3D: Thiết diện song song &amp; Định lí 2 <span>→</span></a>
+          <a class="btn-link doc" href="hoc-lieu.html#bai13-3tang">📄 Bảng hệ thống hóa 3 tầng quan hệ song song <span>→</span></a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div>
+          <span class="lesson-tag">Bài 14</span>
+          <h2>Phép chiếu song song</h2>
+          <p class="meta"><strong>Trọng tâm:</strong> Định nghĩa; Tính chất bảo toàn tính song song và tỉ số độ dài hai đoạn cùng phương; Hình biểu diễn (tam giác, hình bình hành, hình thang, elip).</p>
+          <p class="meta"><strong>Ứng dụng Gemini:</strong> Mô phỏng chùm tia sáng song song chiếu bóng khung dây lên mặt phẳng; Rubric nhận xét kỹ năng vẽ hình biểu diễn của học sinh.</p>
+        </div>
+        <div class="links-box">
+          <h3>Sản phẩm dạy học thu được</h3>
+          <a class="btn-link primary" href="../models/bai14_phep_chieu_song_song.html">🧊 Mô hình 3D: Mô phỏng chiếu bóng song song <span>→</span></a>
+          <a class="btn-link doc" href="hoc-lieu.html#bai14-rubric">📄 Rubric chấm kỹ năng vẽ hình biểu diễn <span>→</span></a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Học liệu Bảng 2 — Sơ đồ, Phiếu bài tập, Thực tiễn & Rubric</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #0f172a; --surface2: #162238;
+      --border: rgba(88,196,221,0.22); --blue: #58C4DD; --yellow: #FACC15;
+      --green: #83C167; --red: #FC6255; --text: #ECEFF4; --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070b14; color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.6;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7,11,20,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .nav-btn {
+      text-decoration: none; color: var(--blue); font-weight: 700; font-size: 13px;
+      padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: rgba(88,196,221,0.08); cursor: pointer;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; display: flex; flex-direction: column; gap: 28px; }
+    section {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+      scroll-margin-top: 72px;
+    }
+    section h2 { color: var(--yellow); font-size: 19px; margin-bottom: 12px; }
+    .tag { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.5px; }
+    .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 720px) { .flow { grid-template-columns: 1fr; } }
+    .step {
+      background: var(--surface2); border: 1px solid rgba(88,196,221,0.3); border-radius: 12px; padding: 14px;
+    }
+    .step strong { color: var(--blue); display: block; margin-bottom: 4px; }
+    .q-card {
+      background: var(--surface2); border-left: 3px solid var(--blue); border-radius: 10px;
+      padding: 14px; margin-top: 12px;
+    }
+    .q-card h3 { font-size: 14px; color: var(--green); margin-bottom: 4px; }
+    .hint-btn {
+      margin-top: 8px; background: rgba(250,204,21,0.12); color: var(--yellow);
+      border: 1px solid rgba(250,204,21,0.35); border-radius: 7px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .hint-text { display: none; margin-top: 8px; padding: 9px 11px; border-radius: 8px; background: rgba(5,8,17,0.6); font-size: 13px; color: #fde68a; }
+    .hint-text.open { display: block; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+    th, td { border: 1px solid rgba(148,163,184,0.22); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #162a45; color: var(--blue); }
+    @media print {
+      body { background: #fff; color: #111; }
+      header, .hint-btn { display: none !important; }
+      section { border: 1px solid #ccc; background: #fff; break-inside: avoid; }
+      .step, .q-card { background: #f8fafc; color: #111; }
+      th { background: #e2e8f0; color: #111; }
+      .hint-text { display: block !important; color: #333; background: #f1f5f9; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="nav-btn" href="index.html">← Quay lại Bảng 2</a>
+    <div style="font-size:14px;font-weight:700">Kho Học Liệu Phi-3D (Bài 10 – Bài 14)</div>
+    <button class="nav-btn" onclick="window.print()">🖨️ In / Lưu PDF</button>
+  </header>
+
+  <main>
+    <section id="bai10-mindmap">
+      <div class="tag">Bài 10 • Đường thẳng và mặt phẳng trong không gian</div>
+      <h2>Sơ đồ tư duy 3 bước tìm giao điểm của đường thẳng d và mặt phẳng (P)</h2>
+      <div class="flow">
+        <div class="step"><strong>Bước 1: Chọn mặt phẳng phụ (Q)</strong>Chọn mặt phẳng (Q) chứa đường thẳng d sao cho dễ tìm giao tuyến với mặt phẳng (P).</div>
+        <div class="step"><strong>Bước 2: Tìm giao tuyến Δ = (P) ∩ (Q)</strong>Xác định hai điểm chung phân biệt A, B của (P) và (Q) để nối thành đường giao tuyến Δ.</div>
+        <div class="step"><strong>Bước 3: Lấy giao điểm I = d ∩ Δ</strong>Trong mặt phẳng (Q), kéo dài d cắt Δ tại I. Kết luận I = d ∩ (P) (vì I ∈ d và I ∈ Δ ⊂ (P)).</div>
+      </div>
+    </section>
+
+    <section id="bai11-phieu">
+      <div class="tag">Bài 11 • Hai đường thẳng song song</div>
+      <h2>Bộ phiếu bài tập phân hóa 3 mức độ có gợi ý Socratic</h2>
+      <div class="q-card">
+        <h3>Mức 1 – Nhận biết</h3>
+        <p>Cho tứ diện ABCD. Gọi M, N lần lượt là trung điểm của AB, AC. Chứng minh MN // BC và xác định vị trí tương đối giữa MN và CD.</p>
+        <button class="hint-btn" onclick="toggleHint(this)">💡 Mở gợi ý Socratic</button>
+        <div class="hint-text">Trong tam giác ABC, đoạn nối trung điểm hai cạnh là đường gì? Để xét MN và CD có cắt nhau hay chéo nhau, hãy hỏi: “M, N, C, D có cùng thuộc một mặt phẳng không?”</div>
+      </div>
+      <div class="q-card">
+        <h3>Mức 2 – Thông hiểu</h3>
+        <p>Cho hình chóp S.ABCD có đáy ABCD là hình bình hành. Tìm giao tuyến của hai mặt phẳng (SAB) và (SCD).</p>
+        <button class="hint-btn" onclick="toggleHint(this)">💡 Mở gợi ý Socratic</button>
+        <div class="hint-text">Hai mặt phẳng này đã có sẵn điểm chung nào? Chúng lần lượt chứa hai đường thẳng song song nào ở đáy? Hãy áp dụng Định lí giao tuyến ba mặt phẳng!</div>
+      </div>
+      <div class="q-card">
+        <h3>Mức 3 – Vận dụng</h3>
+        <p>Trong hình chóp S.ABCD đáy hình thang (AB // CD, AB = 2CD), gọi G₁, G₂ là trọng tâm ΔSAB và ΔSCD. Tìm giao tuyến của (SG₁G₂) và (ABCD).</p>
+        <button class="hint-btn" onclick="toggleHint(this)">💡 Mở gợi ý Socratic</button>
+        <div class="hint-text">Kéo dài SG₁ cắt AB tại M (trung điểm AB), kéo dài SG₂ cắt CD tại N (trung điểm CD). Hai điểm M, N nằm trong mặt phẳng nào?</div>
+      </div>
+    </section>
+
+    <section id="bai12-thuctien">
+      <div class="tag">Bài 12 • Đường thẳng và mặt phẳng song song</div>
+      <h2>Phiếu phân tích lỗi sai (Error Analysis) &amp; Bài toán thực tiễn Hải Phòng</h2>
+      <table>
+        <thead><tr><th>Bài làm của học sinh (chứa lỗi)</th><th>Lỗi thiếu điều kiện / ngộ nhận</th><th>Sửa lại chuẩn SGK KNTT</th></tr></thead>
+        <tbody>
+          <tr><td>“Có MN // BC mà BC ⊂ (ABCD) nên MN // (ABCD).”</td><td>Quên điều kiện bắt buộc <strong>MN ⊄ (ABCD)</strong>.</td><td>Bổ sung: “MN // BC, BC ⊂ (ABCD) và <strong>MN ⊄ (ABCD)</strong> ⇒ MN // (ABCD).”</td></tr>
+          <tr><td>“Vì a // (P) và b ⊂ (P) nên a // b.”</td><td>Hai đường có thể <strong>song song hoặc chéo nhau</strong>.</td><td>Cần thêm điều kiện a và b đồng phẳng (cùng nằm trong một mặt phẳng phụ (Q)).</td></tr>
+        </tbody>
+      </table>
+      <div class="q-card" style="border-left-color:#FACC15">
+        <h3 style="color:#FACC15">Bài toán mô hình hóa địa phương: Cầu Hoàng Văn Thụ (Hải Phòng)</h3>
+        <p>Khi thi công vòm thép và thanh giằng ngang của nhịp cầu Hoàng Văn Thụ bắc qua sông Cấm, kỹ sư cần lắp đặt một thanh giằng AB song song với mặt sàn cầu (P). Hãy giải thích dựa trên Định lí 1 (Bài 12) cách kỹ sư kiểm tra thanh giằng đó thực sự song song với mặt sàn cầu.</p>
+      </div>
+    </section>
+
+    <section id="bai13-3tang">
+      <div class="tag">Bài 13 • Hai mặt phẳng song song</div>
+      <h2>Bảng hệ thống hóa 3 tầng quan hệ song song &amp; Định lí Thales 3D</h2>
+      <table>
+        <thead><tr><th>Tầng</th><th>Quan hệ</th><th>Dấu hiệu nhận biết chuẩn</th><th>Mở rộng / Hệ quả</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tầng 1</strong></td><td>d // d′</td><td>Đồng phẳng và không có điểm chung.</td><td>Đường trung bình, Thales 2D, hình bình hành.</td></tr>
+          <tr><td><strong>Tầng 2</strong></td><td>d // (P)</td><td>d ⊄ (P), d′ ⊂ (P) và d // d′.</td><td>Nếu (Q) ⊃ d và (Q) ∩ (P) = Δ thì Δ // d.</td></tr>
+          <tr><td><strong>Tầng 3</strong></td><td>(P) // (Q)</td><td>a, b ⊂ (P), <strong>a ∩ b = {I}</strong>, a // (Q), b // (Q).</td><td>Định lí Thales 3D; thiết diện đồng dạng tỉ số k có <strong>tỉ số diện tích bằng k²</strong>.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="bai14-rubric">
+      <div class="tag">Bài 14 • Phép chiếu song song</div>
+      <h2>Rubric chấm kỹ năng vẽ hình biểu diễn không gian</h2>
+      <table>
+        <thead><tr><th>Tiêu chí</th><th>Tốt (9–10 đ)</th><th>Khá (7–8 đ)</th><th>Đạt (5–6 đ)</th><th>Cần cố gắng (&lt;5 đ)</th></tr></thead>
+        <tbody>
+          <tr><td>Nét liền / nét đứt</td><td>Chính xác 100% cạnh thấy liền, cạnh khuất đứt.</td><td>Nhầm tối đa 1 cạnh khuất.</td><td>Nhầm 2 cạnh khuất.</td><td>Vẽ toàn bộ nét liền.</td></tr>
+          <tr><td>Bảo toàn song song</td><td>Các cặp cạnh song song được vẽ song song rõ nét.</td><td>Lệch nhẹ không ảnh hưởng trực quan.</td><td>Còn 1 cặp song song chưa chuẩn.</td><td>Không đảm bảo song song.</td></tr>
+          <tr><td>Bảo toàn tỉ số đoạn thẳng</td><td>Giữ đúng trung điểm, trọng tâm, tỉ số k.</td><td>Sai lệch nhỏ dưới 10%.</td><td>Tương đối, còn lệch vị trí điểm.</td><td>Tự ý đổi vị trí trung điểm.</td></tr>
+          <tr><td>Hình biểu diễn đường tròn</td><td>Vẽ elip cân đối, giữ đúng tâm &amp; dây cung.</td><td>Elip hơi méo nhẹ.</td><td>Vẽ đúng ý tưởng elip.</td><td>Vẽ thành hình tròn phẳng.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    function toggleHint(btn) {
+      const box = btn.nextElementSibling;
+      const open = box.classList.toggle('open');
+      btn.textContent = open ? '🙈 Ẩn gợi ý Socratic' : '💡 Mở gợi ý Socratic';
+    }
+  </script>
+</body>
+</html>

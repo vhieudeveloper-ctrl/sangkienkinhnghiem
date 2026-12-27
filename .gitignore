@@ -1,0 +1,5 @@
+*.docx
+__pycache__/
+scripts/
+.DS_Store
+Thumbs.db

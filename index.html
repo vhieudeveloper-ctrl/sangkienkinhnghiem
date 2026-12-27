@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKKN: Ứng dụng Gemini trong dạy học Toán 11 — THPT Nguyễn Trãi, Hải Phòng</title>
+  <style>
+    :root { --bg:#070b14; --surface:#0f172a; --surface2:#162238; --border:rgba(88,196,221,0.24); --blue:#58C4DD; --yellow:#FACC15; --green:#83C167; --text:#ECEFF4; --muted:#94A3B8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #10203a 0%, #050811 65%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh; line-height: 1.55;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 34px 16px 60px; }
+    .hero {
+      text-align: center; padding: 32px 20px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 20px; margin-bottom: 28px;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+      color: var(--blue); background: rgba(88,196,221,0.12);
+      border: 1px solid rgba(88,196,221,0.3); padding: 5px 12px; border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(22px, 3.6vw, 34px); color: var(--text); margin-bottom: 10px; line-height: 1.25; }
+    .hero h1 span { color: var(--yellow); }
+    .hero p { color: var(--muted); font-size: 14.5px; max-width: 760px; margin: 0 auto; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 34px; }
+    @media (max-width: 860px) { .cards { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .card .num { font-size: 12px; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.5px; }
+    .card h2 { font-size: 19px; color: var(--yellow); margin: 4px 0 8px; }
+    .card p { font-size: 13.5px; color: #cbd5e1; }
+    .btn {
+      text-decoration: none; text-align: center; display: block;
+      padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 13.5px;
+      background: #0284c7; color: #fff; transition: 0.15s;
+    }
+    .btn:hover { background: #0369a1; }
+    .btn.alt { background: var(--surface2); border: 1px solid var(--border); color: var(--blue); }
+    .qr-section h2 { font-size: 20px; color: var(--blue); margin-bottom: 6px; text-align: center; }
+    .qr-section .sub { text-align: center; color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
+    .qr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 820px) { .qr-grid { grid-template-columns: 1fr; } }
+    .qr-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center;
+    }
+    .qr-card img { width: 100%; max-width: 240px; border-radius: 10px; background: #fff; }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 38px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="eyebrow">TRƯỜNG THPT NGUYỄN TRÃI — HẢI PHÒNG • TOÁN 11 (KẾT NỐI TRI THỨC)</div>
+      <h1>Ứng dụng trí tuệ nhân tạo <span>Gemini</span> trong dạy học<br>Chương IV: Quan hệ song song trong không gian</h1>
+      <p>Hệ thống sản phẩm minh chứng đi kèm Sáng kiến kinh nghiệm năm học 2026 – 2027 • Tác giả: <strong>Phùng Thị Thúy Hà</strong> (Tổ Toán – Công nghệ).</p>
+    </section>
+
+    <div class="cards">
+      <div class="card">
+        <div>
+          <div class="num">Nhóm sản phẩm 1 • QR 1</div>
+          <h2>Bảng 1: 05 Phản ví dụ trực quan</h2>
+          <p>Mô phỏng 3D tương tác phá vỡ 5 lỗi ngộ nhận kinh điển: cầu vượt, hai mép mặt bàn, hai cánh cửa 60°, đèn tuýp &amp; cạnh bàn, vòng tròn dây thép đổ bóng elip.</p>
+        </div>
+        <a class="btn" href="bang1/">Mở Bảng 1 (05 Phản ví dụ 3D) →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="num">Nhóm sản phẩm 2 • QR 2</div>
+          <h2>Bảng 2: Ma trận 05 bài học</h2>
+          <p>Trọn bộ mô hình 3D tương tác (Bài 10 – Bài 14), sơ đồ tư duy, phiếu bài tập phân hóa có gợi ý Socratic, bài toán thực tiễn Hải Phòng và Rubric đánh giá.</p>
+        </div>
+        <a class="btn" href="bang2/">Mở Bảng 2 (Ma trận &amp; Học liệu) →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="num">Nhóm sản phẩm 3 • QR 3</div>
+          <h2>Bài 12 Tiết 1: Giáo án &amp; Học liệu</h2>
+          <p>File PowerPoint giáo án chuẩn Công văn 5512, mô hình 3D dầm cầu &amp; hình chóp S.ABCD, phiếu học tập in A4, trắc nghiệm Đúng/Sai và thẻ Prompt Socratic.</p>
+        </div>
+        <a class="btn" href="bai12/">Mở Bài 12 (PowerPoint &amp; Học liệu) →</a>
+      </div>
+    </div>
+
+    <section class="qr-section">
+      <h2>Bộ 03 Mã QR chèn trực tiếp vào Sáng kiến kinh nghiệm</h2>
+      <p class="sub">Quét bằng camera điện thoại hoặc bấm nút bên dưới để tải ảnh PNG độ phân giải cao.</p>
+      <div class="qr-grid">
+        <div class="qr-card">
+          <img src="qr-codes/QR1_Bang1_PhanViDu.png" alt="QR 1 Bảng 1" />
+          <a class="btn alt" style="width:100%" href="qr-codes/QR1_Bang1_PhanViDu.png" download>⬇️ Tải QR 1 (PNG)</a>
+        </div>
+        <div class="qr-card">
+          <img src="qr-codes/QR2_Bang2_MaTran5Bai.png" alt="QR 2 Bảng 2" />
+          <a class="btn alt" style="width:100%" href="qr-codes/QR2_Bang2_MaTran5Bai.png" download>⬇️ Tải QR 2 (PNG)</a>
+        </div>
+        <div class="qr-card">
+          <img src="qr-codes/QR3_Bai12_GiaoAn_HocLieu.png" alt="QR 3 Bài 12" />
+          <a class="btn alt" style="width:100%" href="qr-codes/QR3_Bai12_GiaoAn_HocLieu.png" download>⬇️ Tải QR 3 (PNG)</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Kho học liệu số mở sử dụng Three.js (MIT) &amp; Google Gemini • Năm học 2026 – 2027
+    </footer>
+  </div>
+</body>
+</html>

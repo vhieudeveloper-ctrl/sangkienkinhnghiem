@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mô phỏng dầm cầu thực tiễn — 3 Vị trí tương đối (Bài 12 Toán 11 KNTT)</title>
+  <style>
+    :root {
+      --bg-center: #0b1120;
+      --bg-edge: #050811;
+      --blue: #58C4DD;
+      --yellow: #FACC15;
+      --green: #83C167;
+      --red: #FC6255;
+      --white: #ECEFF4;
+      --muted: #94A3B8;
+      --panel: rgba(11, 17, 32, 0.85);
+      --border: rgba(88, 196, 221, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw; height: 100dvh; overflow: hidden;
+      background: radial-gradient(circle at 46% 48%, var(--bg-center) 0%, var(--bg-edge) 100%);
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .topbar {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+    .btn-back {
+      text-decoration: none; color: var(--white);
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    }
+    .badge-title {
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    }
+    .badge-title span { color: var(--yellow); }
+    .panel {
+      position: fixed; left: 14px; bottom: 14px; z-index: 5;
+      width: min(390px, calc(100vw - 28px));
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+      backdrop-filter: blur(12px);
+    }
+    .panel h2 { font-size: 14px; color: var(--blue); margin-bottom: 8px; }
+    .pos-btns { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .btn {
+      text-align: left; background: rgba(30, 41, 59, 0.85); color: var(--white);
+      border: 1px solid rgba(148,163,184,0.25); border-radius: 8px;
+      padding: 9px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn.active-in { border-color: var(--blue); background: rgba(88,196,221,0.18); color: var(--blue); }
+    .btn.active-cut { border-color: var(--red); background: rgba(252,98,85,0.18); color: var(--red); }
+    .btn.active-par { border-color: var(--green); background: rgba(131,193,103,0.18); color: var(--green); }
+    .info-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 9px;
+      background: rgba(15, 23, 42, 0.78); border-left: 3px solid var(--yellow);
+      font-size: 12px; line-height: 1.5; color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div class="topbar">
+    <a class="btn-back" href="javascript:history.length > 1 ? history.back() : (location.href='../bai12/')">← Quay lại</a>
+    <div class="badge-title">HĐ1 Thực tiễn: <span>Nhịp dầm cầu Hoàng Văn Thụ (Hải Phòng)</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Chọn vị trí tương đối giữa đường thẳng d & mặt sàn (P)</h2>
+    <div class="pos-btns">
+      <button class="btn active-par" id="btn-par">1. Thanh xà ngang // mặt sàn (0 điểm chung)</button>
+      <button class="btn" id="btn-cut">2. Cột trụ cắt mặt sàn (1 điểm chung duy nhất)</button>
+      <button class="btn" id="btn-in">3. Vạch mép đường nằm trong mặt sàn (Vô số điểm chung)</button>
+    </div>
+    <div class="info-box" id="info-box">
+      <strong>d // (P):</strong> Thanh xà ngang phía trên không có điểm chung với mặt sàn cầu (P). Kéo chuột để xoay mô hình quan sát ở mọi góc nhìn.
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const dl = new THREE.DirectionalLight(0x58C4DD, 0.9);
+      dl.position.set(8, 12, 6);
+      scene.add(dl);
+
+      // Bridge deck plane (P)
+      const deckGeo = new THREE.BoxGeometry(9.0, 0.18, 3.6);
+      const deckMat = new THREE.MeshPhongMaterial({ color: 0x1e293b, transparent: true, opacity: 0.9 });
+      const deck = new THREE.Mesh(deckGeo, deckMat);
+      scene.add(deck);
+      scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(deckGeo), new THREE.LineBasicMaterial({ color: 0x58C4DD })));
+
+      // Bridge pillars
+      const pillarPositions = [[-3.2, -1.35], [-3.2, 1.35], [3.2, -1.35], [3.2, 1.35]];
+      const pillars = pillarPositions.map(([x, z]) => {
+        const m = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.14, 5.2, 18),
+          new THREE.MeshPhongMaterial({ color: 0x475569 })
+        );
+        m.position.set(x, 0.5, z);
+        scene.add(m);
+        return m;
+      });
+
+      // Top crossbeam (parallel to deck)
+      const topBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.12, 7.6, 18),
+        new THREE.MeshBasicMaterial({ color: 0x83C167 })
+      );
+      topBeam.rotation.z = Math.PI / 2;
+      topBeam.position.set(0, 2.75, 1.35);
+      scene.add(topBeam);
+
+      // Secondary back beam
+      const backBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 7.6, 16),
+        new THREE.MeshBasicMaterial({ color: 0x475569 })
+      );
+      backBeam.rotation.z = Math.PI / 2;
+      backBeam.position.set(0, 2.75, -1.35);
+      scene.add(backBeam);
+
+      // Arch inspired by Hoang Van Thu bridge
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-4.0, 0.1, 1.35),
+        new THREE.Vector3(-2.0, 2.2, 1.35),
+        new THREE.Vector3(0, 3.1, 1.35),
+        new THREE.Vector3(2.0, 2.2, 1.35),
+        new THREE.Vector3(4.0, 0.1, 1.35)
+      ]);
+      const arch = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 36, 0.07, 10, false),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+      );
+      scene.add(arch);
+
+      // Line lying inside deck (P)
+      const deckLine = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 8.8, 16),
+        new THREE.MeshBasicMaterial({ color: 0x475569 })
+      );
+      deckLine.rotation.z = Math.PI / 2;
+      deckLine.position.set(0, 0.11, 1.15);
+      scene.add(deckLine);
+
+      // Intersection dot for pillar cutting deck
+      const interDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 18, 18),
+        new THREE.MeshBasicMaterial({ color: 0xFACC15 })
+      );
+      interDot.position.set(3.2, 0.09, 1.35);
+      interDot.visible = false;
+      scene.add(interDot);
+
+      const btnPar = document.getElementById('btn-par');
+      const btnCut = document.getElementById('btn-cut');
+      const btnIn = document.getElementById('btn-in');
+      const infoBox = document.getElementById('info-box');
+
+      function setMode(mode) {
+        btnPar.className = 'btn';
+        btnCut.className = 'btn';
+        btnIn.className = 'btn';
+        topBeam.material.color.setHex(0x475569);
+        pillars[3].material.color.setHex(0x475569);
+        deckLine.material.color.setHex(0x475569);
+        interDot.visible = false;
+
+        if (mode === 'par') {
+          btnPar.classList.add('active-par');
+          topBeam.material.color.setHex(0x83C167);
+          infoBox.innerHTML = '<strong>d // (P):</strong> Thanh xà ngang phía trên song song với mặt sàn cầu (P), số điểm chung bằng <strong>0</strong>.';
+        } else if (mode === 'cut') {
+          btnCut.classList.add('active-cut');
+          pillars[3].material.color.setHex(0xFC6255);
+          interDot.visible = true;
+          infoBox.innerHTML = '<strong>d ∩ (P) = {M}:</strong> Cột trụ thẳng đứng xuyên qua mặt sàn cầu tại <strong>đúng 1 điểm chung</strong> (chấm vàng).';
+        } else {
+          btnIn.classList.add('active-in');
+          deckLine.material.color.setHex(0x58C4DD);
+          infoBox.innerHTML = '<strong>d ⊂ (P):</strong> Vạch kẻ mép đường nằm hoàn toàn trên mặt sàn cầu nên có <strong>vô số điểm chung</strong>.';
+        }
+      }
+
+      btnPar.onclick = () => setMode('par');
+      btnCut.onclick = () => setMode('cut');
+      btnIn.onclick = () => setMode('in');
+
+      let theta = 0.72, phi = 1.15, radius = 11.2, dragging = false, lx = 0, ly = 0;
+      renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        theta -= (e.clientX - lx) * 0.008;
+        phi = Math.max(0.2, Math.min(Math.PI / 2 + 0.55, phi - (e.clientY - ly) * 0.008));
+        lx = e.clientX; ly = e.clientY;
+      });
+      renderer.domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        radius = Math.max(5.5, Math.min(20, radius + e.deltaY * 0.008));
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        camera.position.set(
+          radius * Math.sin(phi) * Math.cos(theta),
+          1.1 + radius * Math.cos(phi),
+          radius * Math.sin(phi) * Math.sin(theta)
+        );
+        camera.lookAt(0, 1.0, 0);
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>

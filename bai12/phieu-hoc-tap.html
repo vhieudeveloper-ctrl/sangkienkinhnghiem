@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phiếu học tập phân hóa — Bài 12 Tiết 1 (Toán 11 KNTT)</title>
+  <style>
+    :root { --bg:#070b14; --surface:#0f172a; --surface2:#162238; --blue:#58C4DD; --yellow:#FACC15; --green:#83C167; --text:#ECEFF4; --muted:#94A3B8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+    header { position: sticky; top: 0; background: rgba(7,11,20,0.92); border-bottom: 1px solid rgba(88,196,221,0.22); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn { text-decoration: none; color: var(--blue); border: 1px solid rgba(88,196,221,0.35); background: rgba(88,196,221,0.1); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    main { max-width: 820px; margin: 0 auto; padding: 26px 16px 60px; }
+    .sheet { background: var(--surface); border: 1px solid rgba(88,196,221,0.25); border-radius: 14px; padding: 26px; }
+    .sheet h1 { font-size: 20px; color: var(--yellow); text-align: center; margin-bottom: 4px; }
+    .sub { text-align: center; color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; font-size: 13.5px; }
+    .meta div { border-bottom: 1px dashed rgba(148,163,184,0.35); padding-bottom: 4px; }
+    .level { background: var(--surface2); border-left: 4px solid var(--blue); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .level.l2 { border-left-color: var(--yellow); }
+    .level.l3 { border-left-color: var(--green); }
+    .level h2 { font-size: 15px; margin-bottom: 6px; color: var(--blue); }
+    .level.l2 h2 { color: var(--yellow); }
+    .level.l3 h2 { color: var(--green); }
+    .lines { height: 54px; border-bottom: 1px dashed rgba(148,163,184,0.25); margin-top: 8px; }
+    .hint-btn { margin-top: 10px; background: rgba(250,204,21,0.14); color: var(--yellow); border: 1px solid rgba(250,204,21,0.35); padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .hint { display: none; margin-top: 8px; font-size: 13px; color: #fde68a; background: rgba(5,8,17,0.55); padding: 9px 11px; border-radius: 8px; }
+    .hint.open { display: block; }
+    @media print {
+      body { background: #fff; color: #000; }
+      header, .hint-btn, .hint { display: none !important; }
+      .sheet { border: none; background: #fff; padding: 0; }
+      .sheet h1 { color: #000; }
+      .level { background: #f8fafc; border: 1px solid #cbd5e1; break-inside: avoid; }
+      .level h2 { color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="btn" href="index.html">← Quay lại Bài 12</a>
+    <strong style="font-size:14px">Phiếu học tập phân hóa (Khổ A4)</strong>
+    <button class="btn" onclick="window.print()">🖨️ In / Lưu PDF</button>
+  </header>
+  <main>
+    <div class="sheet">
+      <h1>PHIẾU HỌC TẬP — BÀI 12: ĐƯỜNG THẲNG &amp; MẶT PHẲNG SONG SONG (TIẾT 1)</h1>
+      <p class="sub">Toán 11 – Kết nối tri thức • Trường THPT Nguyễn Trãi, TP. Hải Phòng</p>
+      <div class="meta">
+        <div>Họ và tên (hoặc mã nhóm): ...................................</div>
+        <div>Lớp: 11B...... &nbsp;&nbsp; Ngày: ....../....../2026</div>
+      </div>
+
+      <div class="level">
+        <h2>Mức 1 – Nhận biết (Củng cố nền tảng)</h2>
+        <p>Cho hình chóp S.ABCD có đáy ABCD là hình bình hành. Gọi M, N lần lượt là trung điểm của các cạnh bên SB và SC. Chứng minh rằng <strong>MN // (ABCD)</strong> (ghi đầy đủ cả 3 điều kiện của Định lí 1).</p>
+        <div class="lines"></div><div class="lines"></div>
+        <button class="hint-btn" onclick="toggle(this)">💡 Gợi ý Socratic</button>
+        <div class="hint">Trong ΔSBC, MN là đường gì? Sau khi có MN // BC và BC ⊂ (ABCD), em đã kiểm tra điều kiện <strong>MN ⊄ (ABCD)</strong> chưa?</div>
+      </div>
+
+      <div class="level l2">
+        <h2>Mức 2 – Thông hiểu (Phát triển khá)</h2>
+        <p>Cho tứ diện ABCD. Gọi G₁, G₂ lần lượt là trọng tâm của hai tam giác ABC và ABD. Chứng minh rằng <strong>G₁G₂ // (BCD)</strong>.</p>
+        <div class="lines"></div><div class="lines"></div>
+        <button class="hint-btn" onclick="toggle(this)">💡 Gợi ý Socratic</button>
+        <div class="hint">Gọi M là trung điểm của AB, nối M với C và D. Tỉ số MG₁/MC và MG₂/MD bằng bao nhiêu? Áp dụng định lí Thales đảo trong tam giác MCD.</div>
+      </div>
+
+      <div class="level l3">
+        <h2>Mức 3 – Vận dụng (Thực tiễn địa phương)</h2>
+        <p>Khi lắp đặt một thanh giằng ngang trên nhịp cầu Hoàng Văn Thụ, kỹ sư muốn kiểm tra thanh giằng <em>d</em> có song song với mặt sàn cầu <em>(P)</em> hay không. Hãy nêu cách dùng Định lí 1 (Bài 12) để kiểm tra và giải thích vì sao chỉ cần 1 đường chuẩn trên mặt sàn là đủ.</p>
+        <div class="lines"></div><div class="lines"></div>
+        <button class="hint-btn" onclick="toggle(this)">💡 Gợi ý Socratic</button>
+        <div class="hint">Thanh giằng ở trên cao có đảm bảo <em>d ⊄ (P)</em> không? Kỹ sư cần đo <em>d</em> song song với đường thẳng <em>d′</em> nào nằm trong mặt sàn cầu?</div>
+      </div>
+    </div>
+  </main>
+  <script>
+    function toggle(btn) {
+      const h = btn.nextElementSibling;
+      const open = h.classList.toggle('open');
+      btn.textContent = open ? '🙈 Ẩn gợi ý' : '💡 Gợi ý Socratic';
+    }
+  </script>
+</body>
+</html>

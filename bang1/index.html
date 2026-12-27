@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng 1: 05 Lỗi ngộ nhận & Phản ví dụ trực quan 3D — Toán 11 KNTT</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface2: #162036;
+      --border: rgba(88, 196, 221, 0.22);
+      --blue: #58C4DD;
+      --yellow: #FACC15;
+      --green: #83C167;
+      --red: #FC6255;
+      --text: #ECEFF4;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #0f172a 0%, #050811 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .nav-home {
+      text-decoration: none; color: var(--blue); font-weight: 700; font-size: 13.5px;
+      padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: rgba(88, 196, 221, 0.08);
+    }
+    header h1 { font-size: 15px; font-weight: 700; }
+    header h1 span { color: var(--yellow); }
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 780px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+    .tab {
+      background: var(--surface); border: 1px solid rgba(148,163,184,0.22);
+      color: var(--muted); border-radius: 10px; padding: 10px 12px;
+      text-align: left; cursor: pointer; font-size: 12.5px; font-weight: 600;
+      transition: 0.15s;
+    }
+    .tab strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+    .tab.active {
+      border-color: var(--blue); background: rgba(88,196,221,0.14); color: var(--blue);
+    }
+    .tab.active strong { color: var(--blue); }
+    .viewer-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      display: grid; grid-template-columns: 1.35fr 1fr;
+    }
+    @media (max-width: 880px) { .viewer-card { grid-template-columns: 1fr; } }
+    .canvas-wrap {
+      position: relative; min-height: 410px;
+      background: radial-gradient(circle at 50% 45%, #0f172a 0%, #050811 100%);
+      border-right: 1px solid var(--border);
+    }
+    @media (max-width: 880px) { .canvas-wrap { min-height: 330px; border-right: none; border-bottom: 1px solid var(--border); } }
+    #scene3d { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    .canvas-hint {
+      position: absolute; bottom: 10px; left: 12px;
+      font-size: 11px; color: var(--muted);
+      background: rgba(5,8,17,0.72); padding: 4px 8px; border-radius: 6px;
+    }
+    .detail-pane { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .pill {
+      display: inline-block; width: fit-content; font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(252,98,85,0.16); color: var(--red); border: 1px solid rgba(252,98,85,0.35);
+    }
+    .detail-pane h2 { font-size: 18px; color: var(--yellow); }
+    .box {
+      background: var(--surface2); border-radius: 10px; padding: 12px 14px;
+      border-left: 3px solid var(--blue); font-size: 13.5px;
+    }
+    .box.err { border-left-color: var(--red); }
+    .box.ok { border-left-color: var(--green); }
+    .box h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 4px; }
+    .controls {
+      background: rgba(5,8,17,0.45); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .controls label { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; }
+    .controls input[type=range] { width: 100%; accent-color: var(--yellow); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: #1e293b; color: var(--text); border: 1px solid rgba(148,163,184,0.3);
+      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { border-color: var(--blue); color: var(--blue); background: rgba(88,196,221,0.14); }
+    .summary-table {
+      margin-top: 22px; width: 100%; border-collapse: collapse;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      font-size: 13px;
+    }
+    .summary-table th, .summary-table td {
+      padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.12); vertical-align: top;
+    }
+    .summary-table th { background: #162a45; color: var(--blue); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="nav-home" href="../">← Trang chủ</a>
+    <h1><span>QR 1 — Bảng 1:</span> 05 Phản ví dụ trực quan phá vỡ học vẹt</h1>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-id="1"><strong>Lỗi 1</strong>Cầu vượt &amp; đường dưới</button>
+      <button class="tab" data-id="2"><strong>Lỗi 2</strong>Hai mép mặt bàn học</button>
+      <button class="tab" data-id="3"><strong>Lỗi 3</strong>Hai cánh cửa mở 60°</button>
+      <button class="tab" data-id="4"><strong>Lỗi 4</strong>Đèn tuýp &amp; cạnh bàn</button>
+      <button class="tab" data-id="5"><strong>Lỗi 5</strong>Vòng thép đổ bóng elip</button>
+    </div>
+
+    <div class="viewer-card">
+      <div class="canvas-wrap">
+        <canvas id="scene3d"></canvas>
+        <div class="canvas-hint">Kéo chuột / chạm để xoay 360° • Cuộn để phóng to</div>
+      </div>
+      <div class="detail-pane">
+        <span class="pill" id="err-badge">Lỗi ngộ nhận số 1 / 5</span>
+        <h2 id="err-title"></h2>
+        <div class="box err"><h3>Lỗi ngộ nhận phổ biến</h3><div id="err-mis"></div></div>
+        <div class="box"><h3>Bản chất toán học bị vi phạm</h3><div id="err-math"></div></div>
+        <div class="box ok"><h3>Phản ví dụ trực quan</h3><div id="err-ex"></div></div>
+        <div class="controls" id="controls"></div>
+      </div>
+    </div>
+
+    <table class="summary-table">
+      <thead>
+        <tr><th style="width:48px">TT</th><th>Lỗi ngộ nhận</th><th>Bản chất bị vi phạm</th><th>Phản ví dụ</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Hai đường cắt nhau trên hình chiếu 2D thì cắt nhau trong 3D.</td><td>Thiếu điều kiện đồng phẳng (Bài 10, 11).</td><td>Cầu vượt và con đường phía dưới.</td></tr>
+        <tr><td>2</td><td>Chứng minh d // (P) quên điều kiện d ⊄ (P).</td><td>Vi phạm giả thiết Định lí 1 (Bài 12).</td><td>Hai mép song song của cùng mặt bàn học.</td></tr>
+        <tr><td>3</td><td>Chứng minh (P) // (Q) bằng 2 đường song song nhau.</td><td>Quên điều kiện a và b cắt nhau (Bài 13).</td><td>Hai cánh cửa mở hé góc 60°.</td></tr>
+        <tr><td>4</td><td>Ngộ nhận: a // (P) và b ⊂ (P) ⇒ a // b.</td><td>Có thể song song HOẶC chéo nhau (Bài 12).</td><td>Đèn tuýp trên trần và cạnh bàn dưới sàn.</td></tr>
+        <tr><td>5</td><td>Hình biểu diễn đường tròn luôn là hình tròn.</td><td>Phép chiếu song song thường ra elip (Bài 14).</td><td>Vòng tròn dây thép dưới nắng xiên chiều.</td></tr>
+      </tbody>
+    </table>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      const DATA = {
+        1: {
+          badge: 'Lỗi ngộ nhận số 1 / 5 (Bài 10, 11)',
+          title: 'Cây cầu vượt & con đường phía dưới',
+          mis: 'Thấy hai đường thẳng cắt nhau trên hình vẽ phẳng 2D (như SA và BC) liền kết luận chúng cắt nhau trong không gian.',
+          math: 'Thiếu điều kiện đồng phẳng. Hai đường thẳng chỉ cắt nhau khi cùng nằm trong một mặt phẳng.',
+          ex: 'Nhìn từ máy bay (hình chiếu 2D từ trên xuống) thấy hai đường giao nhau, nhưng thực tế chúng ở hai độ cao khác nhau (chéo nhau).'
+        },
+        2: {
+          badge: 'Lỗi ngộ nhận số 2 / 5 (Bài 12)',
+          title: 'Hai mép song song của cùng mặt bàn học',
+          mis: 'Chứng minh d // (P) chỉ ghi “d // d′ mà d′ ⊂ (P)” nhưng quên điều kiện “d ⊄ (P)”.',
+          math: 'Vi phạm giả thiết Định lí 1 (Bài 12): nếu d nằm trong (P) thì d không song song với (P).',
+          ex: 'Mép trước (vàng) song song mép sau (xanh) trên mặt bàn, nhưng mép trước đang nằm ngay TRONG mặt bàn chứ không song song mặt bàn.'
+        },
+        3: {
+          badge: 'Lỗi ngộ nhận số 3 / 5 (Bài 13)',
+          title: 'Hai cánh cửa mở hé góc 60°',
+          mis: 'Chứng minh (P) // (Q) bằng cách chỉ ra 2 đường thẳng a, b song song với nhau cùng nằm trong (P) và song song với (Q).',
+          math: 'Quên điều kiện bắt buộc “a và b cắt nhau” trong Định lí 1 (Bài 13).',
+          ex: 'Trên cánh cửa thứ nhất có nhiều thanh gỗ dọc song song trục bản lề (nên cùng song song cánh kia), nhưng hai cánh cửa vẫn cắt nhau!'
+        },
+        4: {
+          badge: 'Lỗi ngộ nhận số 4 / 5 (Bài 12)',
+          title: 'Bóng đèn tuýp trên trần & cạnh ngang bàn học',
+          mis: 'Ngộ nhận “Nếu a // (P) và b ⊂ (P) thì a // b”.',
+          math: 'Sai vị trí tương đối: a và b không có điểm chung nên chúng có thể song song HOẶC chéo nhau.',
+          ex: 'Đèn tuýp trên trần và cạnh bàn dưới sàn cùng song song mặt sàn, nhưng khi xoay phương đèn thì hai đường chéo nhau vuông góc.'
+        },
+        5: {
+          badge: 'Lỗi ngộ nhận số 5 / 5 (Bài 14)',
+          title: 'Vòng tròn dây thép dưới ánh nắng xiên chiều',
+          mis: 'Vẽ hình biểu diễn đường tròn qua phép chiếu song song luôn là hình tròn, hoặc tự ý đổi vị trí trung điểm đoạn thẳng.',
+          math: 'Chưa nắm tính chất Phép chiếu song song: bảo toàn tỉ số đoạn thẳng cùng phương, ảnh hình tròn thường là elip.',
+          ex: 'Bóng đổ xuống sân là hình elip (không còn tròn), nhưng tâm O′ và trung điểm M′ của dây cung vẫn bảo toàn đúng tỉ lệ.'
+        }
+      };
+
+      const canvas = document.getElementById('scene3d');
+      const wrap = canvas.parentElement;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.75);
+      dl.position.set(6, 10, 8);
+      scene.add(dl);
+
+      const root = new THREE.Group();
+      scene.add(root);
+
+      let state = { id: 1, lift: 0, doorAngle: 60, lampAngle: 90, sunAngle: 42, theta: 0.75, phi: 1.05, radius: 8.5, tTheta: 0.75, tPhi: 1.05, tRadius: 8.5 };
+
+      function clearRoot() { while (root.children.length) root.remove(root.children[0]); }
+      function box(w, h, d, color, opacity = 1) {
+        const mat = new THREE.MeshPhongMaterial({ color, transparent: opacity < 1, opacity });
+        return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      }
+
+      function buildScene() {
+        clearRoot();
+        const id = state.id;
+
+        if (id === 1) {
+          const ground = new THREE.GridHelper(9, 9, 0x1e293b, 0x0f172a);
+          ground.position.y = -0.8;
+          root.add(ground);
+          // Lower road
+          const road1 = box(7.5, 0.15, 1.1, 0x58C4DD);
+          road1.position.y = -0.7;
+          root.add(road1);
+          // Overpass bridge
+          const road2 = box(1.1, 0.18, 7.5, 0xFC6255);
+          road2.position.y = 1.1;
+          root.add(road2);
+          // Support pillars
+          [-2.8, 2.8].forEach(z => {
+            const p = box(0.35, 1.8, 0.35, 0x64748b);
+            p.position.set(0, 0.15, z);
+            root.add(p);
+          });
+        } else if (id === 2) {
+          const desk = box(5.4, 0.22, 3.2, 0x334155, 0.92);
+          root.add(desk);
+          // Back edge d' inside desk
+          const dPrime = box(5.4, 0.12, 0.12, 0x58C4DD);
+          dPrime.position.set(0, 0.16, -1.55);
+          root.add(dPrime);
+          // Front edge d (lifted or inside desk)
+          const dLine = box(5.4, 0.13, 0.13, state.lift > 0.08 ? 0x83C167 : 0xFACC15);
+          dLine.position.set(0, 0.16 + state.lift, 1.55);
+          root.add(dLine);
+        } else if (id === 3) {
+          // Hinge axis
+          const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.6, 14), new THREE.MeshBasicMaterial({ color: 0xFACC15 }));
+          root.add(hinge);
+          // Door 1 (fixed)
+          const door1 = new THREE.Group();
+          const panel1 = box(2.4, 3.4, 0.08, 0x58C4DD, 0.35);
+          panel1.position.x = 1.2;
+          door1.add(panel1);
+          [0.5, 1.1, 1.7, 2.2].forEach(x => {
+            const bar = box(0.07, 3.42, 0.12, 0x83C167);
+            bar.position.x = x;
+            door1.add(bar);
+          });
+          root.add(door1);
+          // Door 2 (rotated)
+          const door2 = new THREE.Group();
+          const panel2 = box(2.4, 3.4, 0.08, 0xFC6255, 0.35);
+          panel2.position.x = 1.2;
+          door2.add(panel2);
+          door2.rotation.y = -(state.doorAngle * Math.PI) / 180;
+          root.add(door2);
+        } else if (id === 4) {
+          const floor = box(6.5, 0.12, 4.5, 0x1e293b, 0.9);
+          floor.position.y = -1.2;
+          root.add(floor);
+          // Table edge b inside floor plane
+          const b = box(4.6, 0.14, 0.14, 0x58C4DD);
+          b.position.set(0, -1.06, 0.6);
+          root.add(b);
+          // Fluorescent tube a parallel to floor above
+          const lamp = box(4.2, 0.14, 0.14, 0xFACC15);
+          lamp.position.set(0, 1.5, 0);
+          lamp.rotation.y = (state.lampAngle * Math.PI) / 180;
+          root.add(lamp);
+          const ceil = box(6.5, 0.06, 4.5, 0x334155, 0.2);
+          ceil.position.y = 1.68;
+          root.add(ceil);
+        } else if (id === 5) {
+          const floor = box(7.5, 0.1, 5.5, 0x1e293b, 0.9);
+          floor.position.y = -1.2;
+          root.add(floor);
+          // Steel ring above floor
+          const ringGeo = new THREE.TorusGeometry(1.4, 0.06, 12, 48);
+          const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xFACC15 }));
+          ring.rotation.x = Math.PI / 2;
+          ring.position.set(0, 1.1, 0);
+          root.add(ring);
+          // Parallel projection shift based on sunAngle
+          const rad = (state.sunAngle * Math.PI) / 180;
+          const shiftX = 2.3 / Math.tan(rad);
+          // Projected ellipse on ground
+          const pts = [];
+          for (let i = 0; i <= 64; i++) {
+            const a = (i / 64) * Math.PI * 2;
+            const px = Math.cos(a) * 1.4;
+            const pz = Math.sin(a) * 1.4;
+            pts.push(new THREE.Vector3(px + shiftX, -1.12, pz * 0.72));
+          }
+          const shadowLoop = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x58C4DD }));
+          root.add(shadowLoop);
+          // Sample rays
+          [0, Math.PI / 2, Math.PI, 1.5 * Math.PI].forEach(a => {
+            const top = new THREE.Vector3(Math.cos(a) * 1.4, 1.1, Math.sin(a) * 1.4);
+            const bot = new THREE.Vector3(Math.cos(a) * 1.4 + shiftX, -1.12, Math.sin(a) * 1.4 * 0.72);
+            root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([top, bot]), new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.14, gapSize: 0.1 })));
+          });
+          // Center O & projected O'
+          const o = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), new THREE.MeshBasicMaterial({ color: 0xFC6255 }));
+          o.position.set(0, 1.1, 0);
+          root.add(o);
+          const o2 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), new THREE.MeshBasicMaterial({ color: 0x83C167 }));
+          o2.position.set(shiftX, -1.12, 0);
+          root.add(o2);
+        }
+      }
+
+      function renderControls() {
+        const c = document.getElementById('controls');
+        if (state.id === 1) {
+          c.innerHTML = `<div class="btn-row">
+            <button class="btn primary" id="v-top">Góc nhìn từ máy bay (2D)</button>
+            <button class="btn" id="v-3d">Góc nhìn 3D (chéo nhau)</button>
+          </div>`;
+          document.getElementById('v-top').onclick = () => { state.tTheta = 0; state.tPhi = 0.08; state.tRadius = 9.5; };
+          document.getElementById('v-3d').onclick = () => { state.tTheta = 0.75; state.tPhi = 1.05; state.tRadius = 8.5; };
+        } else if (state.id === 2) {
+          c.innerHTML = `<label><span>Nhấc mép trước d lên khỏi mặt bàn</span><strong id="lv">${state.lift.toFixed(2)} m</strong></label>
+            <input type="range" id="lift-sl" min="0" max="1.8" step="0.05" value="${state.lift}">`;
+          document.getElementById('lift-sl').oninput = (e) => {
+            state.lift = parseFloat(e.target.value);
+            document.getElementById('lv').textContent = state.lift.toFixed(2) + ' m';
+            buildScene();
+          };
+        } else if (state.id === 3) {
+          c.innerHTML = `<label><span>Góc mở hai cánh cửa</span><strong id="dv">${state.doorAngle}°</strong></label>
+            <input type="range" id="door-sl" min="15" max="120" step="1" value="${state.doorAngle}">`;
+          document.getElementById('door-sl').oninput = (e) => {
+            state.doorAngle = parseInt(e.target.value, 10);
+            document.getElementById('dv').textContent = state.doorAngle + '°';
+            buildScene();
+          };
+        } else if (state.id === 4) {
+          c.innerHTML = `<label><span>Góc xoay bóng đèn tuýp so với cạnh bàn</span><strong id="av">${state.lampAngle}°</strong></label>
+            <input type="range" id="lamp-sl" min="0" max="90" step="1" value="${state.lampAngle}">`;
+          document.getElementById('lamp-sl').oninput = (e) => {
+            state.lampAngle = parseInt(e.target.value, 10);
+            document.getElementById('av').textContent = state.lampAngle + '°';
+            buildScene();
+          };
+        } else if (state.id === 5) {
+          c.innerHTML = `<label><span>Góc chiếu tia nắng song song</span><strong id="sv">${state.sunAngle}°</strong></label>
+            <input type="range" id="sun-sl" min="25" max="90" step="1" value="${state.sunAngle}">`;
+          document.getElementById('sun-sl').oninput = (e) => {
+            state.sunAngle = parseInt(e.target.value, 10);
+            document.getElementById('sv').textContent = state.sunAngle + '°';
+            buildScene();
+          };
+        }
+      }
+
+      function selectTab(id) {
+        state.id = id;
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', parseInt(t.dataset.id, 10) === id));
+        const d = DATA[id];
+        document.getElementById('err-badge').textContent = d.badge;
+        document.getElementById('err-title').textContent = d.title;
+        document.getElementById('err-mis').textContent = d.mis;
+        document.getElementById('err-math').textContent = d.math;
+        document.getElementById('err-ex').textContent = d.ex;
+        state.tTheta = 0.75; state.tPhi = 1.05; state.tRadius = id === 5 ? 9.6 : 8.2;
+        renderControls();
+        buildScene();
+      }
+
+      document.querySelectorAll('.tab').forEach(t => {
+        t.onclick = () => selectTab(parseInt(t.dataset.id, 10));
+      });
+
+      let drag = false, lx = 0, ly = 0;
+      canvas.addEventListener('pointerdown', (e) => { drag = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener('pointerup', () => { drag = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        state.tTheta -= (e.clientX - lx) * 0.008;
+        state.tPhi = Math.max(0.08, Math.min(Math.PI - 0.15, state.tPhi - (e.clientY - ly) * 0.008));
+        lx = e.clientX; ly = e.clientY;
+      });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.tRadius = Math.max(4.5, Math.min(16, state.tRadius + e.deltaY * 0.006));
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = wrap.clientWidth / wrap.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      });
+
+      selectTab(1);
+      function animate() {
+        requestAnimationFrame(animate);
+        state.theta += (state.tTheta - state.theta) * 0.12;
+        state.phi += (state.tPhi - state.phi) * 0.12;
+        state.radius += (state.tRadius - state.radius) * 0.12;
+        camera.position.set(
+          state.radius * Math.sin(state.phi) * Math.cos(state.theta),
+          state.radius * Math.cos(state.phi),
+          state.radius * Math.sin(state.phi) * Math.sin(state.theta)
+        );
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>
